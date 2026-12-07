@@ -4,15 +4,16 @@ The interpreter records, per point and date, the primary label under the case-st
 definition (CDM: >= 25% crown, >= 0.5 ha, >= 5 m potential) plus the attributes that separate it
 from Paraguay's FREL definition for the Región Occidental (>= 10% crown, >= 1 ha, >= 3 m; strips
 count only if >= 60 m wide). The FREL label is derived from those attributes, never interpreted a
-second time. Height can't be seen on imagery, so "indeterminate" is a valid value and the FREL
-label is reported with and without counting it as meeting the 3 m threshold."""
+second time. Height can't be seen on imagery, so "indeterminate" is a valid value; on the plot
+design every woody point carries it, so it counts as meeting both height thresholds."""
 
 import datetime
 
 DATE_FIELDS = ["label", "crown", "patch", "height", "near_threshold", "narrow_strip", "imagery_source", "imagery_date"]
 LABELS = ("forest", "nonforest")
 CROWN = ("lt10", "10to25", "ge25")
-PATCH = ("lt0.5", "0.5to1", "ge1")
+# "plot": only the 0.5 ha square was judged, crown counted on its crosses (Bastin et al. 2017 plot design)
+PATCH = ("lt0.5", "0.5to1", "ge1", "plot")
 HEIGHT = ("ge5", "3to5", "lt3", "indeterminate")
 YES = ("1", "true", "yes", "si", "sí", "x")
 
@@ -51,12 +52,13 @@ def is_date_in(value, year):
 
 
 def meets_cdm(rec):
-    return rec["crown"] == "ge25" and rec["patch"] in ("0.5to1", "ge1") and rec["height"] in ("ge5", "indeterminate")
+    return rec["crown"] == "ge25" and rec["patch"] in ("0.5to1", "ge1", "plot") and rec["height"] in ("ge5", "indeterminate")
 
 
-def frel_label(rec, indeterminate_height_ok=True):
-    heights = ("ge5", "3to5", "indeterminate") if indeterminate_height_ok else ("ge5", "3to5")
-    forest = (rec["crown"] in ("10to25", "ge25") and rec["patch"] == "ge1" and rec["height"] in heights
+def frel_label(rec):
+    heights = ("ge5", "3to5", "indeterminate")
+    # a plot-only point can't show the 1 ha FREL minimum, so it is approximated by the 0.5 ha square
+    forest = (rec["crown"] in ("10to25", "ge25") and rec["patch"] in ("ge1", "plot") and rec["height"] in heights
               and not rec["narrow_strip"])
     return "forest" if forest else "nonforest"
 

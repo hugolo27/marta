@@ -82,7 +82,8 @@ def _ratio_est(strata, n_strata, y, x):
     for big_n, n, yh, xh in moments:
         s_xy = np.cov(yh, xh, ddof=1)[0, 1]
         var += big_n ** 2 * (1 - n / big_n) * (yh.var(ddof=1) + r ** 2 * xh.var(ddof=1) - 2 * r * s_xy) / n
-    return r, np.sqrt(var) / x_hat
+    # y == x on every point (an accuracy of exactly 1) cancels to 0 up to rounding, which can dip below it
+    return r, np.sqrt(max(var, 0.0)) / x_hat
 
 
 def stehman(strata, ref, mapped, n_strata, classes=None):
