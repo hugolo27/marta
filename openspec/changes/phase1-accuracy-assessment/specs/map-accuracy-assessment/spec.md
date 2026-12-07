@@ -20,7 +20,7 @@ The system SHALL draw a stratified random sample of assessment points whose refe
 - **THEN** the point-date is recorded as uninterpretable with the reason, excluded from the estimates, and the count of such exclusions per stratum is reported rather than silently dropped or labeled by guess
 
 ### Requirement: Reference labels follow a primary and a secondary forest definition
-The system SHALL label each point-date as forest or non-forest according to the forest definition of the case-study PD (Paraguay's CDM definition: minimum 25% tree crown cover, minimum 0.5 ha, potential to reach 5 m), fixed as primary before interpretation. It SHALL also record crown class, woody patch size, height class (or indeterminate), narrow-strip status and a near-threshold flag, and SHALL derive from them a secondary label under Paraguay's FREL definition for the Región Occidental, without a second interpretation.
+The system SHALL label each point-date as forest or non-forest according to the forest definition of the case-study PD (Paraguay's CDM definition: minimum 25% tree crown cover, minimum 0.5 ha, potential to reach 5 m), fixed as primary before interpretation. Crown class SHALL be counted from a fixed grid of crosses inside a 0.5 ha plot around the point; patch size and height SHALL be fixed by the plot design rather than judged, and a near-threshold flag SHALL follow from the count. The system SHALL derive from these a secondary label under Paraguay's FREL definition for the Región Occidental, without a second interpretation, and SHALL state where the plot design only approximates that definition.
 
 #### Scenario: Open or sparse woody vegetation
 - **WHEN** a point falls on woody vegetation that fails the primary definition
@@ -31,8 +31,19 @@ The system SHALL label each point-date as forest or non-forest according to the 
 - **THEN** the assessment refuses to run until the record is corrected
 
 #### Scenario: Height cannot be judged
-- **WHEN** the interpreter records height as indeterminate
-- **THEN** the secondary result is reported both counting and not counting that point-date as meeting the height threshold
+- **WHEN** a point-date is labeled, since height cannot be seen on the imagery
+- **THEN** height is recorded as indeterminate and counted as meeting both definitions' height thresholds, and the report states this as a limitation
+
+### Requirement: Secondary reference imagery is measured before use
+The system SHALL label points on the highest-resolution same-year imagery available, and SHALL use a coarser secondary source only after measuring, on points that have both, how often labels on the secondary source agree with labels on the primary one, against an agreement bar fixed before labeling. It SHALL record the source per point-date and SHALL report the measured disagreement as a known error of the points labeled on the secondary source.
+
+#### Scenario: Secondary source below the bar
+- **WHEN** the pilot agreement is below the bar
+- **THEN** the secondary source is used only for point-dates with no primary imagery, and the report gives the disagreement rate and the share of point-dates per stratum labeled on it
+
+#### Scenario: Pilot labels on the primary source
+- **WHEN** a pilot point was labeled blind on the primary source with the same protocol
+- **THEN** that label is used as the point's reference label, joined back through the key file
 
 ### Requirement: Per-date forest/non-forest accuracy against the VM0007 gate
 The system SHALL assess each date's AOI map (2019, 2023), collapsed to forest and non-forest, against the reference labels. It SHALL report the error matrix, overall accuracy, and user's and producer's accuracy per class with 95% confidence intervals. It SHALL report pass or fail against the VM0007 requirement: at least 50 interpreted points per class and overall accuracy of at least 90%, using the area-weighted overall accuracy, and SHALL report the unweighted proportion of correct points next to it.

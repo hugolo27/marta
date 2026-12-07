@@ -278,6 +278,15 @@ interpretar:
   principal y la del nivel de referencia nacional (FREL, Región Occidental: 10 % de copa,
   1 ha, 3 m) como secundaria, derivada de los atributos registrados por punto sin
   interpretar dos veces.
+- *Imagen de referencia:* Esri World Imagery Wayback (alrededor de 0,5 m) donde hay una
+  captura del mismo año, con su fecha registrada por punto, y CBERS-4A WPM (2 m) donde no la
+  hay. Cuánto error agrega CBERS se midió antes de usarlo (capítulo 3). Sentinel-2 no sirve de
+  referencia, porque es la entrada del propio modelo.
+- *Interpretación por cruces:* cada punto se juzga en la parcela de 0,5 ha que lo rodea, como
+  en Bastin et al. (2017). El intérprete solo marca cuáles de 25 cruces (4 % cada una) caen
+  sobre copa; la clase de copa y la etiqueta salen del conteo. La superficie la cumple la
+  parcela por construcción y la altura, que no se ve en la imagen, se da por cumplida; para el
+  FREL, la parcela aproxima el mínimo de 1 ha. Las dos cosas se declaran como limitación.
 - *Resultado central:* la exactitud del usuario y del productor de la clase pérdida. En un
   área casi intacta, la exactitud general es alta casi sin importar el mapa de cambio.
 - *Consistencia del intérprete:* repetición a ciegas del 20 % de los puntos, idealmente por

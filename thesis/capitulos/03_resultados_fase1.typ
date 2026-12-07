@@ -134,6 +134,19 @@ ganancia 684, cambio descartado 5.398, franja 334, bosque estable 221.812, no bo
 399). Su interpretación a ciegas, junto con 300 puntos en las regiones reservadas, da la
 exactitud y el área de pérdida ajustada por error con la que cierra la fase.
 
+*Piloto de la imagen de referencia.* Antes de usar CBERS-4A se midió cuánto cambia la
+etiqueta respecto de Esri. Se sortearon 30 puntos entre los que tienen Esri de 2023 y se
+etiquetaron a ciegas dos veces, primero sobre CBERS y después sobre Esri, con identificadores
+distintos en cada pasada. La vara, fijada antes de etiquetar, era 27 de 30 coincidencias,
+adaptada del 88 % de acuerdo entre intérpretes que informan Pengra et al. (2020). Coincidieron
+25 (83 %; intervalo de Wilson al 95 %, 66 a 93 %), así que la vara no se cumplió. Los 5
+desacuerdos caen en el umbral de 25 % de copa, 3 hacia un lado y 2 hacia el otro, sin un
+sentido dominante. Como las dos pasadas se hicieron el mismo día, el 83 % es una cota
+superior. CBERS queda entonces solo para los puntos sin captura de Esri del año (338 de 640),
+con ese 17 % informado como error conocido. Para 2019 no se encontró imagen de 2 m o mejor
+sobre el área del proyecto, ni en Esri ni en Google Earth Pro, y la referencia de ese año
+queda pendiente.
+
 == Antecedente: la CNN de 3×3
 
 Antes de la U-Net, el clasificador con contexto era una CNN chica y propia con un bloque de

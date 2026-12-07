@@ -7,6 +7,7 @@ See proposal.md for motivation. Relevant current state:
 - Imagery access checked 2026-09-24:
   - Planet NICFI basemaps exist in GEE (4.77 m, Dec 2015-Aug 2026), but the project's service account has no access.
   - The NICFI contract with Planet expired in early 2025, and Norway cancelled the next-phase procurement in September 2025, so new sign-ups are unlikely.
+- Imagery access checked again 2026-12-02 to 2026-12-06, point by point: Esri Wayback has a 2023 capture at 166 of 340 AOI points and 136 of 300 held-out points (recounted 2026-12-06 over releases through June 2025), and a 2019 capture at none of the 340 AOI points; Google Earth Pro has no 2019 imagery at 5 points spread over the AOI (earliest March 2020). CBERS-4A WPM covers every point for 2023 (INPE STAC, collection `CB4A-WPM-L4-DN-1`).
 - An earlier hyperparameter sweep scored on the test split. It was never used for a decision, and `phase1-hyperparameter-selection` (archived 2026-10-13) replaced it with selection on the validation split. The reference sample must not repeat that pattern.
 
 ## Goals / Non-Goals
@@ -44,22 +45,26 @@ See proposal.md for motivation. Relevant current state:
 **Two forest definitions: the PD's as primary, Paraguay's FREL as secondary, fixed before interpretation.**
 - Primary: the CDM definition the case-study PD uses (≥ 25% crown, ≥ 0.5 ha, ≥ 5 m potential). The VM0007 gate is a conformity test against the project, whose figures use this definition.
 - Secondary: the FREL definition for the Región Occidental (FREL 2016, section 2.3: ≥ 10% crown, ≥ 1 ha, ≥ 3 m; protective strips count only if ≥ 60 m wide and ≥ 1 ha; wording and page to be checked against the original before citing). The difference between the two is a result in itself: area that is forest for national accounting but not for the project. MapBiomas' legend is probably closer to the FREL, so part of the classifier's error against the CDM definition may be definitional, and the two measurements separate it.
-- Per point and date the interpreter records the primary label plus the attributes that separate the definitions: crown class (< 10%, 10 to < 25%, ≥ 25%), woody patch size (< 0.5 ha, 0.5 to < 1 ha, ≥ 1 ha), height (≥ 5 m, 3-5 m, < 3 m, or indeterminate), whether the patch is a strip under 60 m wide, and a near-threshold flag. The FREL label is derived from them (`scripts/reference_labels.py`), never interpreted twice, and the primary label is checked for consistency with its own attributes.
-- Crown is counted on a 5×5 grid of crosses drawn inside the 0.5 ha square (each 4%), not guessed.
-- Height cannot be seen on imagery. "Indeterminate" is allowed, counted as meeting the CDM's 5 m potential, and the FREL result is reported both with and without counting it as meeting 3 m. Declared as a limitation.
+- Plot design, revised 2026-12-04 so that a non-specialist interpreter can apply it: the unit judged is the 0.5 ha square around the point, and the only judgement is which of 25 crosses (5×5 grid inside the square, 4% each) fall on tree crown. Crown class (< 10%, 10 to < 25%, ≥ 25%) follows from the count, and the primary label from the crown class. This follows the photo-interpretation design of Bastin et al. (2017, Science 356:635-638): 0.5 ha plots judged visually on very high resolution imagery. Their interpreters were trained and worked on imagery of 1 m or better; here the interpreter is the author, which the consistency repeat measures.
+- The other attributes are fixed by the design, not judged: patch is recorded as `plot` (the 0.5 ha square meets the CDM minimum area by construction), height as indeterminate, and narrow strips are not recorded. The FREL label is still derived in `scripts/reference_labels.py`, never interpreted twice, but it becomes an approximation: the 0.5 ha plot stands in for FREL's 1 ha minimum and the strip rule is not applied. Declared as a limitation.
+- Height cannot be seen on imagery and is always indeterminate, counted as meeting the CDM's 5 m potential and FREL's 3 m. The earlier sensitivity that counted it as not meeting 3 m would now turn every woody point into non-forest, so it is no longer reported; `28_assess_aoi_accuracy.py` and `30_assess_heldout_accuracy.py` drop it.
+- The near-threshold flag is no longer asked from the interpreter: the tool sets it when the count is 2-3 or 6-7 crosses (one cross either side of the 10% and 25% thresholds), for the sensitivity check.
 - Woody vegetation failing the primary definition is reported as the share of the classifier's "bosque" points on it (MapBiomas codes 4 and 45 included).
 
-**Reference imagery: Google Earth Pro historical imagery as primary, Esri World Imagery Wayback as secondary, NICFI only if access is granted.**
-- Google Earth Pro's time slider gives sub-meter to few-meter imagery at irregular dates, and is free.
-- The imagery date used is recorded per point-date. Imagery from the same year is required. Leaf-on (wet season) imagery is preferred when there is a choice, because the deciduous Chaco forest shows less crown in the dry season and crown cover is now a recorded attribute.
+**Reference imagery: Esri World Imagery Wayback as primary, CBERS-4A WPM where Esri has no same-year capture.** Revised 2026-12-05 after the coverage check and the pilot below.
+- Esri Wayback releases are queried per point for the capture each one serves (date, sensor, resolution). The capture used is from the labeled year, leaf-on (November to April) preferred when there is a choice, because the deciduous Chaco forest shows less crown in the dry season.
+- CBERS-4A WPM level 4 (INPE, free): 2 m panchromatic band plus 8 m blue, green, red. The tool shows a color view fused with the Brovey transform (Gillespie, Kahle & Walker, 1987, RSE 22:343-365) and the panchromatic band alone. Contrast is stretched between the 2nd and 98th percentile of each crop; that range is a display convention with no source. The scene date is recorded.
+- Google Earth Pro is no longer a source: it has no 2019 imagery over the AOI, and its 2023 imagery cannot be recorded per point as reliably as Esri's metadata.
+- 2019 is open: no imagery of 2 m or better has been found for the AOI. CBERS-4 PAN (5 m) is too coarse to count crown. Options, decided in task 4.8: Planet imagery if access is granted, or labeling 2019 as change or no change relative to the 2023 label on the best available imagery, declared as a weaker reference.
 - Sentinel-2 is not a valid reference: it is the classifier's own input, and not high-resolution under VM0007's wording.
 
-**Interpretation workflow: KML for Google Earth Pro plus a CSV.**
-- The sampling script writes a KML with each point's ID and a 0.5 ha square around it, and a CSV with fixed columns: point id, forest/non-forest per date, imagery date per date, flags, notes.
-- The model's labels are kept in a separate join file that is not opened during interpretation.
-- Alternatives rejected:
-  - A GEE Code Editor viewer: it cannot show Google Earth's historical imagery, which is now the primary source.
-  - Python image chips: thumbnail access under the service account has been unreliable, and a chip loses the ability to pan for context.
+**Interpretation workflow: a local labeling tool over the blind CSV.**
+- `scripts/32_label_reference.py` serves `scripts/label_reference.html`: one point at a time, the 0.5 ha square with its 25 crosses over the point's imagery, and only a save button. It writes into the blind CSV through `reference_labels.parse`, so a label can't contradict its attributes.
+- Esri captures are looked up by the tool's server, not the browser, and cached per sample (`<stem>_captures.json`). Esri's metadata service answers slowly and often times out, so every answer is kept (`<stem>_captures_partial.json`) and a retry asks only what is missing. Only releases from the labeled year on are asked, every third one, and the gaps are filled only where the capture changes. A capture that appears in a single release between two probes showing another capture can be missed; Esri replaces captures rather than reverting them, so this is expected to be rare, and it is declared.
+- CBERS points use crops prepared in advance and listed in `<stem>_images.json`; a sample with that file must have a single labeled year.
+- A point already labeled is not loaded again unless asked, and a point-date with no imagery is discarded with the reason filled in automatically.
+- The model's labels are kept in a separate join file that is not opened during interpretation. The KML is still written for anyone re-checking points in Google Earth.
+- Interpreter training: 5 AOI locations outside the sample (at least 200 m from any point) with Esri 2023, labeled before the main pass (`pilot_cbers/calibracion/`). Comparing them with a map is illustrative only and is not reported as accuracy.
 
 **Held-out regions: stratify by an independent proxy, classify points by patch.**
 - Each region gets 50 points per stratum, stratified by ESA WorldCover 2021 tree cover vs. other (independent of both MapBiomas and the model). Points are interpreted for 2023 only.
@@ -67,6 +72,12 @@ See proposal.md for motivation. Relevant current state:
 - Stehman's estimator applies again, since the strata are not the map classes. This avoids building dense maps over regions up to 8× the AOI.
 
 **Interpreter consistency: blind repeat on a 20% random subset.** The main interpreter is the author, who also built the classifier, so a second interpreter is strongly preferred for the repeat (e.g. the forestry engineer contact). Otherwise the same interpreter repeats it at least 14 days later, in shuffled order, without access to the first labels, and the thesis states that the reference was interpreted by the author. Disagreements are adjudicated with a recorded reason, and the final estimates use adjudicated labels only.
+
+**Pilot: CBERS-4A against Esri before using CBERS as a reference.** Run 2026-12-05.
+- 30 points drawn at random (seed 42) from the 302 with an Esri 2023 capture. Labeled blind twice: first on CBERS under new ids (`C001`...), then on Esri under other new ids (`E001`...), with the mapping in a key file not opened while labeling, the same pattern as the blind repeat (task 4.5). Both passes were done the same day; the memory of the first pass can only raise agreement, so the result is an upper bound. Declared.
+- Bar fixed before labeling: at least 27 of 30 forest/non-forest agreements (90%). Interpreter agreement of 88% between trained interpreters is reported by Pengra et al. (2020); using it as a pass bar for a second imagery source is our adaptation, flagged as such.
+- Result: 25 of 30 (83%, Wilson 95% interval 66-93%). All 5 disagreements sit at the 10-25% versus ≥ 25% boundary, 3 one way and 2 the other, and 2 of them were not flagged near the threshold in either pass.
+- Decision: the bar is not met, so CBERS is used only where Esri has no same-year capture, and the 17% disagreement is reported as a known error of the CBERS-labeled points, with the share of CBERS points per stratum. The pilot's Esri labels are the real labels of those 30 points, copied back through the key.
 
 **Estimators live in one unnumbered module and are verified on published examples.**
 - `scripts/accuracy_stats.py` implements Olofsson (2014) and Stehman (2014), verified by reproducing each paper's worked numerical example.
@@ -95,9 +106,11 @@ See proposal.md for motivation. Relevant current state:
 
 ## Risks / Trade-offs
 
-- **[Risk] Google Earth Pro has no same-year imagery over parts of the AOI for 2019** → Fall back to Esri Wayback versions for that point. If both lack it, mark the point uninterpretable and report exclusions per stratum. If exclusions push a class below 50 points, draw replacement points in that stratum with the same design.
+- **[Risk] No high-resolution imagery of 2019 over the AOI** → Already observed for Esri and Google Earth Pro. Without a 2019 reference the per-date gate can't be checked for 2019 and the loss estimate rests on a weaker reference. Task 4.8 decides between Planet imagery and a change/no-change label relative to 2023, and the choice is reported as a limitation of the loss estimate.
+- **[Risk] A point-date has no same-year imagery from either source** → Mark it uninterpretable and report exclusions per stratum. If exclusions push a class below 50 points, draw replacement points in that stratum with the same design.
+- **[Trade-off] CBERS at 2 m is coarser than Esri** → Measured in the pilot (17% disagreement, all at the 25% threshold) and reported per stratum rather than hidden.
 - **[Risk] Imagery dates differ from the composite season** → Forest/non-forest (the gated split) depends on woody structure, which is far less seasonal than the pasture/crop split. The date is recorded, so any seasonal pattern in disagreements is visible.
-- **[Risk] The interpreter is not a trained photo-interpreter, and is the model's author** → A written protocol with example points per class comes before labeling, crown is counted on a grid, uncertain calls go into notes or the near-threshold flag, and the 20% repeat (second interpreter preferred) quantifies the effect.
+- **[Risk] The interpreter is not a trained photo-interpreter, and is the model's author** → The only judgement left is whether a cross falls on crown; 5 training locations come before labeling, and the 20% repeat (second interpreter preferred) quantifies the effect.
 - **[Trade-off] Smaller sample (340 AOI points) than the original plan (~500)** → It still meets the VM0007 minimum with margin. The cost is wider confidence intervals, and a loss bound of a few hundred hectares, which are reported rather than hidden.
 - **[Risk] The two MapBiomas legends do not map one to one** → Each code's forest/non-forest assignment is listed with its legend wording, and ambiguous codes are reported separately rather than forced.
 - **[Trade-off] The AOI is near-intact forest with no cropland** → The AOI comparison speaks to forest/non-forest and small loss only; the three held-out regions add agricultural landscapes for 2023.
