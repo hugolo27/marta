@@ -53,3 +53,7 @@ docs/TFM_DRAFT.md
 thesis/*.pdf
 data/study_area/tiles/data/
 *.npz
+data/study_area/accuracy_assessment/**/*.png
+data/study_area/accuracy_assessment/**/*backup*
+data/study_area/accuracy_assessment/**/*_partial.json
+data/study_area/accuracy_assessment/**/*_done_*.csv

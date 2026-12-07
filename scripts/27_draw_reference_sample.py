@@ -217,6 +217,7 @@ def main():
 
 def draw_repeat():
     rng = np.random.default_rng(SEED + 1)
+    next_id = 1
     for path in sorted(OUT_DIR.glob("*_sample.csv")):
         with open(path, newline="") as f:
             reader = csv.DictReader(f)
@@ -224,8 +225,10 @@ def draw_repeat():
         picked = rng.choice(len(rows), size=max(1, round(REPEAT_FRACTION * len(rows))), replace=False)
         out = path.with_name(path.name.replace("_sample.csv", "_repeat.csv"))
         key = path.with_name(path.name.replace("_sample.csv", "_repeat_key.csv"))
-        # New ids, so a repeated point can't be looked up in the first pass; the key joins them back
-        repeat_ids = [f"R{k + 1:03d}" for k in range(len(picked))]
+        # New ids, so a repeated point can't be looked up in the first pass; the key joins them back.
+        # Numbered across files, so the repeats of every sample can be labeled as one batch
+        repeat_ids = [f"R{k:03d}" for k in range(next_id, next_id + len(picked))]
+        next_id += len(picked)
         with open(out, "w", newline="") as f:
             w = csv.DictWriter(f, fieldnames=columns)
             w.writeheader()
