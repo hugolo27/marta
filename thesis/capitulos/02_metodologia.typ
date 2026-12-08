@@ -264,8 +264,13 @@ activación, así que no admite esta explicación.
 *Evaluación contra referencia independiente.* La exactitud medida hasta ahí es acuerdo con
 otros mapas, no con el terreno. El test final usa la vara que el propio proyecto del caso
 de estudio fija para su monitoreo (VM0007): puntos interpretados sobre imagen de alta
-resolución, al menos 50 por clase, exactitud general ≥ 90 %. El diseño, fijado antes de
-interpretar:
+resolución, al menos 50 por clase, exactitud general ≥ 90 %. Para proyectos nuevos, Verra
+reemplazó VM0007 por VM0048 y su módulo VMD0055, que miden la exactitud de otra forma: la del
+usuario y la del productor de la clase bosque tienen que superar el 90 %, o el 80 % donde al
+menos la mitad del bosque de la jurisdicción tiene menos de 50 % de copa. En VM0048 esa vara
+se aplica al mapa de bosque de referencia de la jurisdicción, no al mapa de un proyecto, y la
+definición de bosque la fija Verra para cada jurisdicción; para Paraguay todavía no está
+publicada. Se informan las dos varas. El diseño, fijado antes de interpretar:
 
 - *Muestra estratificada de 340 puntos* en seis estratos: pérdida y ganancia mapeadas, el
   cambio que el post-proceso descartó, una franja de 60 m alrededor del cambio y de la
@@ -289,6 +294,8 @@ interpretar:
   FREL, la parcela aproxima el mínimo de 1 ha. Las dos cosas se declaran como limitación.
 - *Resultado central:* la exactitud del usuario y del productor de la clase pérdida. En un
   área casi intacta, la exactitud general es alta casi sin importar el mapa de cambio.
-- *Consistencia del intérprete:* repetición a ciegas del 20 % de los puntos, idealmente por
-  una segunda persona, ya que el intérprete principal es el autor del modelo.
+- *Consistencia del intérprete:* repetición a ciegas del 20 % de los puntos (128), sorteados
+  por muestra, con identificadores nuevos y en orden aleatorio. No hubo una segunda persona
+  disponible, así que la repetición la hace el mismo intérprete, que además es el autor del
+  modelo, y se hace al menos 14 días después de la primera pasada. Se declara como limitación.
 
