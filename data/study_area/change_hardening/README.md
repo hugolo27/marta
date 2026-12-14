@@ -118,7 +118,9 @@ drop out; it was not needed to meet the rule. The 80.8 ha left in the AOI are st
 by either reference. Whether they are errors or real change missed by both is what the interpreted
 sample in `phase1-accuracy-assessment` decides.
 
-### Re-scored after `phase1-hyperparameter-selection` (2026-10-13)
+### Re-scored after `phase1-hyperparameter-selection` (2026-10-13, superseded)
+
+Superseded by the re-scoring with the dataset v2 CNN below. Kept as a record.
 
 The CNN configuration selected on the validation split replaced the operational checkpoint
 (`openspec/changes/archive/2026-10-13-phase1-hyperparameter-selection/`, design D5). The AOI and the development area
@@ -155,3 +157,42 @@ Selected vs. unfiltered:
 Final AOI map (`change_stats_2019_2023_fnf.json`): 7.6 ha loss, 0.5 ha gain, mapped, not assessed.
 The AOI reference sample was redrawn on this map (`../accuracy_assessment/`); no point of the
 previous draw had been interpreted.
+
+### Re-scored after `phase1-dataset-v2` (superseded by the U-Net)
+
+The dataset v2 CNN (dry and wet composites, `openspec/changes/phase1-dataset-v2/`, task 4.2)
+replaced the checkpoint. The AOI and the development area were reclassified for 2019-2023 and the
+same rule was applied again, unchanged (same pre-registration hash). Confirmed loss is the same as
+before: AOI 0.0 ha, development area 4,855.9 ha. Full table: `scores.json`.
+
+| Confidence | Persistence | MMU 0.5 ha | Dev retention | Dev map loss (ha) | AOI false loss (ha) |
+|---|---|---|---|---|---|
+| none | off | off | 0.961 | 5,293.1 | 409.6 |
+| none | off | on | 0.960 | 5,264.4 | 364.5 |
+| none | on | off | 0.935 | 5,101.5 | 291.2 |
+| none | on | on | 0.934 | 5,071.7 | 261.4 |
+| 0.7 | off | off | 0.942 | 4,981.5 | 154.8 |
+| 0.7 | off | on | 0.941 | 4,958.4 | 139.2 |
+| 0.7 | on | off | 0.920 | 4,836.4 | 130.6 |
+| 0.7 | on | on | 0.918 | 4,810.7 | 116.1 |
+| 0.9 | off | off | 0.874 | 4,422.0 | 13.3 |
+| 0.9 | off | on | 0.873 | 4,406.8 | 8.9 |
+| 0.9 | on | off | 0.859 | 4,337.7 | 12.5 |
+| **0.9** | **on** | **on** | **0.857** | **4,320.5** | **8.0** |
+
+Rule applied: step 1 rejects nothing (lowest retention 0.857). Step 2: minimum AOI false loss is
+8.0 ha, band ≤ 8.8 ha: {0.9 + persistence + MMU: 8.0}; 0.9 + MMU (8.9 ha) falls just outside.
+**Selected: confidence 0.9 + persistence + MMU.**
+
+Selected vs. unfiltered:
+
+- AOI: false loss 409.6 → 8.0 ha (-98%); confirmed stable forest kept 98.0% → 99.96%.
+- Development area: 98.9% of map loss confirmed by Hansen (was 92.3%) and 97.3% by MapBiomas (was
+  93.7%); captures 77.4% of Hansen loss (was 88.5%) and 75.7% of MapBiomas loss (was 89.3%).
+
+Final AOI map (`change_stats_2019_2023_fnf.json` at that commit): 8.1 ha loss, 61.0 ha gain at the
+CNN's 10 m pixels (the 8.0 ha above is counted on 30 m blocks), mapped, not assessed. The AOI
+reference sample was redrawn on this map, before any interpretation.
+
+The operational change map is now the U-Net's, scored under its own pre-registration in
+`../unet_change/README.md`; that map is the one the reference sample was last redrawn on.
