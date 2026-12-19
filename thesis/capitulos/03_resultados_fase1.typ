@@ -150,8 +150,8 @@ desacuerdos caen en el umbral de 25 % de copa, 3 hacia un lado y 2 hacia el otro
 sentido dominante. Como las dos pasadas se hicieron el mismo día, el 83 % es una cota
 superior. CBERS queda entonces solo para los puntos sin captura de Esri del año (338 de 640),
 con ese 17 % informado como error conocido. Para 2019 no se encontró imagen de 2 m o mejor
-sobre el área del proyecto, ni en Esri ni en Google Earth Pro, y la referencia de ese año
-queda pendiente.
+sobre el área del proyecto, ni en Esri ni en Google Earth Pro; esa fecha se etiqueta con Planet
+(3 m), decisión del 19 de diciembre de 2026.
 
 == Exactitud contra la referencia (2023)
 
@@ -193,7 +193,10 @@ siendo bosque en 2023, la pérdida mapeada ahí es error, sea cual sea su estado
 definición del proyecto siguen siendo bosque 14 de los 50, y la exactitud del usuario de la
 pérdida queda en 72 % como máximo. Con la definición nacional siguen siendo bosque 47 de los
 50, y el máximo cae a 6 %: casi toda la pérdida mapeada es monte que se raleó sin bajar del
-10 % de copa. Estos 50 puntos se interpretaron todos sobre Esri.
+10 % de copa. Estos 50 puntos se interpretaron todos sobre Esri. Para VM0048 hay una restricción
+más: las parcelas no deben superponerse, y en las 5,1 ha de pérdida mapeada entran unas 9 de las
+50 sin superponerse. Si se usan solo esas, o las 50 con esas 9 como control, queda a decisión del
+orientador.
 
 *Regiones reservadas.* Las mismas medidas, con el mapa de la U-Net en cada punto. Para eso se
 reprodujo la clasificación de cada región completa en las ventanas que cubren cada punto, y se
@@ -259,8 +262,9 @@ sobreestime el bosque o que el arbustal bajo no se vea desde arriba en una image
   sobre CBERS (2 m), con el 17 % de desacuerdo medido en el piloto como error conocido.
 - *Parcela y definiciones.* La parcela de 0,5 ha cumple el mínimo de superficie del MDL por
   construcción y aproxima el de 1 ha del FREL.
-- *2019 sin referencia.* Sin imagen de 2 m o mejor para 2019 sobre el área del proyecto, la
-  exactitud de esa fecha y las áreas de cambio ajustadas por error quedan pendientes.
+- *2019 sobre Planet.* Sin imagen de 2 m o mejor para 2019, esa fecha se etiqueta sobre Planet
+  (3 m), donde puede no verse cada copa; los puntos cercanos al umbral se marcan. La exactitud
+  de 2019 y las áreas de cambio ajustadas por error esperan a ese etiquetado.
 
 == Antecedente: la CNN de 3×3
 
@@ -489,8 +493,7 @@ documento hasta la corrida exacta que lo produjo.
 == Próximos pasos
 
 - Fase 1: completar la repetición ciega del 20 % y adjudicar los desacuerdos; conseguir la
-  referencia de 2019 (imagen de Planet o, si no llega, una lectura de cambio o no cambio sobre
-  CBERS-4 de 5 m, declarada como limitación) y calcular el área de pérdida ajustada por error
+  referencia de 2019 con Planet (3 m), con su repetición ciega de 68 puntos, y calcular el área de pérdida ajustada por error
   (Stehman, 2014; Olofsson et al., 2014).
 - Fase 2: estimación de carbono (altura de dosel + calibración GEDI L4A + conversión a
   CO2e): propuesta, sin implementar.
