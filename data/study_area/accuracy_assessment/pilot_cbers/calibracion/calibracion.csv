@@ -1,0 +1,6 @@
+point_id,lon,lat,label_2023,crown_2023,patch_2023,height_2023,near_threshold_2023,narrow_strip_2023,imagery_source_2023,imagery_date_2023,uninterpretable_reason,notes
+K001,-58.370355,-22.438056,forest,ge25,plot,indeterminate,,,esri_wayback,2023-09-23,,
+K002,-58.402014,-22.482447,forest,ge25,plot,indeterminate,,,esri_wayback,2023-09-23,,
+K003,-58.39986,-22.479385,forest,ge25,plot,indeterminate,,,esri_wayback,2023-09-23,,
+K004,-58.382973,-22.439588,forest,ge25,plot,indeterminate,,,esri_wayback,2023-09-23,,
+K005,-58.40024,-22.478557,nonforest,10to25,plot,indeterminate,yes,,esri_wayback,2023-09-23,,

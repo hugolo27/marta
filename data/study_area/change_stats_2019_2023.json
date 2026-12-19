@@ -1,30 +1,26 @@
 {
   "unclassified": {
-    "pixels": 1298551,
-    "ha": 12985.5
+    "pixels": 28396,
+    "ha": 2555.6
   },
   "no_change": {
-    "pixels": 1813350,
-    "ha": 18133.5
+    "pixels": 222492,
+    "ha": 20024.3
   },
   "bosque_a_pasto": {
-    "pixels": 89637,
-    "ha": 896.4
-  },
-  "bosque_a_cultivo": {
-    "pixels": 593,
-    "ha": 5.9
+    "pixels": 846,
+    "ha": 76.1
   },
   "pasto_a_bosque": {
-    "pixels": 49143,
-    "ha": 491.4
+    "pixels": 5209,
+    "ha": 468.8
   },
   "cultivo_a_bosque": {
-    "pixels": 62563,
-    "ha": 625.6
+    "pixels": 84,
+    "ha": 7.6
   },
   "cultivo_a_pasto": {
-    "pixels": 46163,
-    "ha": 461.6
+    "pixels": 61,
+    "ha": 5.5
   }
 }

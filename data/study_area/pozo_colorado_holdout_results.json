@@ -1,124 +1,115 @@
 {
-  "n_points": 355,
-  "aoi_test_split_reference": {
-    "rf_5seed_mean_macro_f1": 0.8110616249684363,
-    "cnn_5seed_mean_macro_f1": 0.8599495897324996,
-    "note": "5-seed means from comparison_results.json (scripts/11_compare_classifiers.py), read live rather than hardcoded so this can't go stale when that file is regenerated."
-  },
-  "pozo_colorado_holdout": {
-    "seeds": [
-      42,
-      1,
-      7,
-      123,
-      2026
-    ],
-    "rf": {
-      "macro_f1_mean": 0.6612089678399375,
-      "macro_f1_std": 0.0067891656537047,
-      "macro_f1_runs": [
-        0.661,
-        0.6582,
-        0.673,
-        0.6572,
-        0.6566
-      ],
-      "accuracy_mean": 0.6788732394366197,
-      "accuracy_std": 0.00660621938003299,
-      "iou_per_class_mean": {
-        "bosque": 0.6387,
-        "pasto": 0.4843,
-        "cultivo": 0.3809
-      },
-      "iou_per_class_std": {
-        "bosque": 0.01,
-        "pasto": 0.0126,
-        "cultivo": 0.0081
-      }
+  "unet": {
+    "macro_dice_mean": 0.6052578350877391,
+    "macro_dice_std": 0.01681779021357163,
+    "macro_dice_runs": {
+      "42": 0.5845,
+      "1": 0.6048,
+      "7": 0.6226,
+      "123": 0.6212,
+      "2026": 0.5932
     },
-    "cnn": {
-      "macro_f1_mean": 0.726997461496315,
-      "macro_f1_std": 0.017461327991137157,
-      "macro_f1_runs": [
-        0.7286,
-        0.7145,
-        0.7135,
-        0.7562,
-        0.7221
-      ],
-      "accuracy_mean": 0.7352112676056338,
-      "accuracy_std": 0.015038138383142672,
-      "iou_per_class_mean": {
-        "bosque": 0.6572,
-        "pasto": 0.5721,
-        "cultivo": 0.4936
-      },
-      "iou_per_class_std": {
-        "bosque": 0.0263,
-        "pasto": 0.0174,
-        "cultivo": 0.036
-      }
+    "dice_mean": {
+      "bosque": 0.9661,
+      "pasto": 0.694,
+      "cultivo": 0.1557
     },
-    "pooled_std": 0.01324746665380807,
-    "cnn_minus_rf": 0.0657884936563774,
-    "winner": "cnn",
-    "note": "5-seed mean/std (code review 2026-09-12), same protocol as 11_compare_classifiers.py's AOI comparison \u2014 replaces the earlier single seed=42-only numbers, which had no variance estimate."
+    "dice_std": {
+      "bosque": 0.0017,
+      "pasto": 0.0425,
+      "cultivo": 0.0232
+    }
   },
+  "rf": {
+    "macro_dice_mean": 0.6058770881653924,
+    "macro_dice_std": 0.0007087452168504612,
+    "macro_dice_runs": {
+      "42": 0.6053,
+      "1": 0.6053,
+      "7": 0.6065,
+      "123": 0.6055,
+      "2026": 0.6068
+    },
+    "dice_mean": {
+      "bosque": 0.9649,
+      "pasto": 0.714,
+      "cultivo": 0.1388
+    },
+    "dice_std": {
+      "bosque": 0.0001,
+      "pasto": 0.0005,
+      "cultivo": 0.0017
+    }
+  },
+  "pooled_std": 0.011902528879404455,
+  "unet_minus_rf": -0.0006192530776533145,
+  "seeds": [
+    42,
+    1,
+    7,
+    123,
+    2026
+  ],
+  "winner": "inconclusive",
   "worldcover_cross_check": {
+    "unet": {
+      "agreement_rate": {
+        "bosque": 0.712118187322324,
+        "pasto": 0.8712803803570834,
+        "cultivo": 0.0002051702913418137
+      },
+      "confusion": {
+        "bosque": {
+          "other": 173067,
+          "bosque": 2393504,
+          "pasto (proxy debil)": 791058,
+          "cultivo": 3476
+        },
+        "pasto": {
+          "other": 15344,
+          "bosque": 12479,
+          "pasto (proxy debil)": 209644,
+          "cultivo": 3149
+        },
+        "cultivo": {
+          "other": 456,
+          "bosque": 380,
+          "pasto (proxy debil)": 8910,
+          "cultivo": 2
+        }
+      }
+    },
     "rf": {
       "agreement_rate": {
-        "bosque": 0.5689655172413793,
-        "pasto": 0.8666666666666667,
-        "cultivo": 0.0
+        "bosque": 0.7347090805024403,
+        "pasto": 0.8186185125848476,
+        "cultivo": 0.01239145282466582
       },
       "confusion": {
         "bosque": {
-          "other": 2,
-          "bosque": 99,
-          "pasto (proxy debil)": 73,
-          "cultivo": 0
+          "other": 161064,
+          "bosque": 2367024,
+          "pasto (proxy debil)": 690880,
+          "cultivo": 2748
         },
         "pasto": {
-          "other": 12,
-          "bosque": 4,
-          "pasto (proxy debil)": 104,
-          "cultivo": 0
+          "other": 26877,
+          "bosque": 38206,
+          "pasto (proxy debil)": 310669,
+          "cultivo": 3752
         },
         "cultivo": {
-          "other": 3,
-          "bosque": 0,
-          "pasto (proxy debil)": 58,
-          "cultivo": 0
+          "other": 926,
+          "bosque": 1133,
+          "pasto (proxy debil)": 8063,
+          "cultivo": 127
         }
       }
     },
-    "cnn": {
-      "agreement_rate": {
-        "bosque": 0.6075949367088608,
-        "pasto": 0.8285714285714286,
-        "cultivo": 0.0
-      },
-      "confusion": {
-        "bosque": {
-          "other": 2,
-          "bosque": 96,
-          "pasto (proxy debil)": 60,
-          "cultivo": 0
-        },
-        "pasto": {
-          "other": 12,
-          "bosque": 6,
-          "pasto (proxy debil)": 87,
-          "cultivo": 0
-        },
-        "cultivo": {
-          "other": 3,
-          "bosque": 1,
-          "pasto (proxy debil)": 88,
-          "cultivo": 0
-        }
-      }
-    },
-    "note": "computed on seed=42's predictions only, not averaged across seeds \u2014 this cross-check isn't the thing under variance investigation. pasto is a weaker proxy than bosque/cultivo \u2014 WorldCover's Grassland class does not distinguish managed pasture from natural grassland (see 07_extract_worldcover.py)."
+    "note": "seed 42's predictions on every scored cell, WorldCover 2021 by nearest neighbour on the 30 m cells; pasto is a weak proxy, WorldCover's grassland does not separate managed pasture"
+  },
+  "test_reference": {
+    "unet": 0.8159268072497208,
+    "rf": 0.8112539952921057
   }
 }

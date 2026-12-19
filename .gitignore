@@ -25,6 +25,7 @@ data/study_area/dataset_prebugfix_backup/
 data/study_area/dataset_preclip_backup/
 data/study_area/dataset_pre3heldout_backup/
 data/study_area/dataset_pre400_backup/
+data/study_area/dataset_v1_backup/
 notebooks/*.zip
 data/study_area/source_documents/*.pdf
 data/study_area/source_documents/*.png
@@ -50,3 +51,9 @@ context.md
 docs/TFM_DRAFT.md
 *.pptx
 thesis/*.pdf
+data/study_area/tiles/data/
+*.npz
+data/study_area/accuracy_assessment/**/*.png
+data/study_area/accuracy_assessment/**/*backup*
+data/study_area/accuracy_assessment/**/*_partial.json
+data/study_area/accuracy_assessment/**/*_done_*.csv

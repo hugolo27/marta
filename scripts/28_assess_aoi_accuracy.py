@@ -17,6 +17,9 @@ uses the Stehman (2014) estimator with each point's stored map class.
 - aoi_change_areas.json is the file Fase 2 reads: error-adjusted area first, mapped area only as
   a labeled secondary value.
 Point-dates marked uninterpretable are excluded and counted per stratum, never guessed.
+- A date with no labels yet is skipped, and so are the change areas, which need both dates:
+  aoi_change_areas.json is not written from one date. The share of points labeled on CBERS-4A
+  per stratum is reported next to the 17% CBERS/Esri disagreement of the pilot (task 4.6).
 Usage: .venv/bin/python scripts/28_assess_aoi_accuracy.py"""
 
 import csv
@@ -32,7 +35,8 @@ import reference_labels as rl
 REPO_ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = REPO_ROOT / "data" / "study_area" / "accuracy_assessment"
 EXPERIMENT_NAME = "phase1-accuracy-assessment"
-PIXEL_HA = 0.01
+# the U-Net map is on 30 m cells; 0.01 ha was the 10 m CNN grid's
+PIXEL_HA = json.loads((REPO_ROOT / "data" / "study_area" / "aoi_classified_grid_meta.json").read_text())["pixel_m"] ** 2 / 10_000
 DATES = ("2019", "2023")
 CHANGE_CLASSES = ["loss", "gain", "stable_forest", "stable_nonforest"]
 TOP_UP_REL_HALF_WIDTH = 0.50
@@ -52,7 +56,8 @@ def load_points():
             for f in rl.DATE_FIELDS:
                 if a.get(f, "").strip():
                     labels[a["point_id"]][f"{f}_{a['date']}"] = a[f]
-    return [{**d, **{f"ref_{y}": rl.parse(labels[pid], y) for y in DATES}} for pid, d in design.items()]
+    return [{**d, **{f"ref_{y}": rl.parse(labels[pid], y) for y in DATES},
+             **{f"src_{y}": labels[pid][f"imagery_source_{y}"] for y in DATES}} for pid, d in design.items()]
 
 
 def change_label(before, after):
@@ -86,6 +91,23 @@ def per_date_accuracy(used, date, n_strata, reference):
     }
 
 
+def source_shares(points, used, date):
+    """CBERS-labeled share per stratum, and plain map/reference agreement per imagery source. The
+    split by source is descriptive only: which points fell on CBERS depends on Esri's coverage, not
+    on the sample design, so it carries no stratum weights."""
+    src = lambda p: p[f"src_{date}"]
+    out = {"cbers_share_by_stratum": {}, "agreement_by_source": {}}
+    for stratum in sorted({p["stratum"] for p in used}):
+        pts = [p for p in used if p["stratum"] == stratum]
+        out["cbers_share_by_stratum"][stratum] = sum(src(p) == "cbers4a" for p in pts) / len(pts)
+    for source in sorted({src(p) for p in used}):
+        pts = [p for p in used if src(p) == source]
+        agree = sum(p[f"ref_{date}"]["label"] == p[f"map_{date}"] for p in pts)
+        out["agreement_by_source"][source] = {"n": len(pts), "agree": agree, "share": agree / len(pts)}
+    out["pilot_cbers_esri_disagreement"] = 1 - json.loads((OUT_DIR / "pilot_cbers" / "pilot_cbers_results.json").read_text())["agreement"]
+    return out
+
+
 def zero_omission_bounds(both, n_strata):
     """Rule of three per stratum with no reference loss among its interpreted points."""
     out = {}
@@ -102,24 +124,22 @@ def main():
     n_strata = {p["stratum"]: int(p["N_h"]) for p in points}
     results = {"n_points": len(points), "primary_definition": "CDM (PD): >= 25% crown, >= 0.5 ha, >= 5 m", "per_date": {}}
 
-    for date in DATES:
+    dates = [d for d in DATES if any(p[f"ref_{d}"] for p in points)]
+    results["dates_labeled"] = dates
+    for date in dates:
         used = [p for p in points if p[f"ref_{date}"]]
         e, ref, mapped, cdm = per_date_accuracy(used, date, n_strata, lambda r: r["label"])
         cdm["excluded_uninterpretable"] = exclusions(points, lambda p: p[f"ref_{date}"])
         cdm["vm0007_gate"] = st.vm0007_gate(ref, mapped, e["oa"], rl.LABELS)
         clear = [p for p in used if not p[f"ref_{date}"]["near_threshold"]]
         cdm["without_near_threshold"] = per_date_accuracy(clear, date, n_strata, lambda r: r["label"])[3]
-        frel = {
-            "height_indeterminate_counts_as_met": per_date_accuracy(used, date, n_strata, rl.frel_label)[3],
-            "height_indeterminate_counts_as_not_met": per_date_accuracy(
-                used, date, n_strata, lambda r: rl.frel_label(r, indeterminate_height_ok=False))[3],
-            "n_height_indeterminate": sum(p[f"ref_{date}"]["height"] == "indeterminate" for p in used),
-        }
-        results["per_date"][date] = {"cdm": cdm, "frel_secondary": frel}
+        # height is "indeterminate" on every plot-design point, so the not-met variant would only say "all non-forest"
+        frel = per_date_accuracy(used, date, n_strata, rl.frel_label)[3]
+        results["per_date"][date] = {"cdm": cdm, "frel_secondary": frel, "imagery_source": source_shares(points, used, date)}
         gate = cdm["vm0007_gate"]
         print(f"{date}: OA={e['oa']:.3f} ± {st.Z95 * e['se_oa']:.3f} (unweighted {cdm['overall_accuracy_unweighted']:.3f}), "
               f"gate passed={gate['passed']} (by map class {gate['points_by_map_class']}, by reference class "
-              f"{gate['points_by_reference_class']}); FREL OA={frel['height_indeterminate_counts_as_met']['overall_accuracy']['estimate']:.3f}")
+              f"{gate['points_by_reference_class']}); FREL OA={frel['overall_accuracy']['estimate']:.3f}")
 
     mapped_forest = [p for p in points if any(p[f"map_{y}"] == "forest" and p[f"ref_{y}"] for y in DATES)]
     n_sparse = sum(any(p[f"map_{y}"] == "forest" and p[f"ref_{y}"] and rl.sparse_woody(p[f"ref_{y}"]) for y in DATES)
@@ -130,6 +150,13 @@ def main():
     }
 
     both = [p for p in points if p["ref_2019"] and p["ref_2023"]]
+    if not both:
+        results["change_areas"] = None
+        results["gate_passed_both_dates"] = None
+        (OUT_DIR / "aoi_accuracy_results.json").write_text(json.dumps(results, indent=2))
+        print(f"no point labeled for both dates (labeled: {dates}): change areas and aoi_change_areas.json skipped")
+        log_run(results, dates, None)
+        return
     e = st.stehman([p["stratum"] for p in both], [change_label(p["ref_2019"]["label"], p["ref_2023"]["label"]) for p in both],
                    [p["map_change"] for p in both], n_strata, classes=CHANGE_CLASSES)
     total_ha = sum(n_strata.values()) * PIXEL_HA
@@ -168,15 +195,23 @@ def main():
     }, indent=2))
     print(f"gate passed (both dates): {results['gate_passed_both_dates']}, top-up needed: {results['top_up_needed']}")
 
+    log_run(results, dates, areas)
+
+
+def log_run(results, dates, areas):
     mlflow.set_experiment(EXPERIMENT_NAME)
     with mlflow.start_run(run_name="assess_aoi_accuracy"):
-        for d in DATES:
+        mlflow.log_param("dates_labeled", ",".join(dates))
+        for d in dates:
             mlflow.log_metric(f"oa_{d}", results["per_date"][d]["cdm"]["overall_accuracy"]["estimate"])
+            mlflow.log_metric(f"gate_passed_{d}", int(results["per_date"][d]["cdm"]["vm0007_gate"]["passed"]))
+        mlflow.log_artifact(str(OUT_DIR / "aoi_accuracy_results.json"))
+        if areas is None:
+            return
         mlflow.log_metric("gate_passed", int(results["gate_passed_both_dates"]))
-        mlflow.log_metric("loss_error_adjusted_ha", loss["estimate"])
+        mlflow.log_metric("loss_error_adjusted_ha", areas["loss"]["error_adjusted_ha"]["estimate"])
         if areas["loss"]["users_accuracy"]:
             mlflow.log_metric("loss_users_accuracy", areas["loss"]["users_accuracy"]["estimate"])
-        mlflow.log_artifact(str(OUT_DIR / "aoi_accuracy_results.json"))
         mlflow.log_artifact(str(OUT_DIR / "aoi_change_areas.json"))
 
 
