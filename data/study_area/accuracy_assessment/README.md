@@ -26,13 +26,14 @@ on. If it happens, note it here; don't hide it.
 Checked point by point 2026-12-02 to 2026-12-06 in Esri World Imagery Wayback, Google Earth Pro
 (time slider) and the INPE STAC for CBERS-4A WPM (2 m, collection `CB4A-WPM-L4-DN-1`). Planet NICFI:
 the project's service account has no access and the program's contract with Planet ended in 2025,
-so it is not relied on (checked 2026-09-24). Planet education and research access was requested,
-no answer yet. Counts are the points labeled on each source; each point uses Esri where it has a
+so it is not relied on (checked 2026-09-24). 2019 is labeled on PlanetScope (3 m), decided
+2026-12-19; the access route used (program and date granted) is recorded here before 2019 labeling
+starts: _pending_. Counts are the points labeled on each source; each point uses Esri where it has a
 2023 capture, CBERS-4A otherwise.
 
 | Area | 2019 (source, dates) | 2023 (source, dates) | Notes |
 |---|---|---|---|
-| AOI (Corazón Verde) | none found | Esri 101 (2023-09-23), CBERS-4A 239 (2023-08-06) | Esri 2019 at 0/340 points; Google Earth Pro none at 5 spread points (earliest March 2020). 2019 source decided in task 4.8 |
+| AOI (Corazón Verde) | PlanetScope (3 m), not yet labeled | Esri 101 (2023-09-23), CBERS-4A 239 (2023-08-06) | Esri 2019 at 0/340 points; Google Earth Pro none at 5 spread points (earliest March 2020). 2019 source decided in task 4.8 |
 | Filadelfia | n/a | Esri 51 (2023-05-23 to 2023-12-18), CBERS-4A 49 (2023-08-27) | 2023 only |
 | Bahía Negra | n/a | Esri 81 (2023-03-29 to 2023-04-09), CBERS-4A 19 (2023-08-06) | 2023 only |
 | Pozo Colorado | n/a | Esri 69 (2023-08-16 to 2023-12-01), CBERS-4A 31 (2023-08-06) | 2023 only |
@@ -81,12 +82,17 @@ crosses inside it. Each cross stands for 4% of the square.
    is excluded and counted, a guess silently biases the result.
 5. `notes`: anything uncertain ("edge of a clearing", "burn scar?", "flooded").
 
-Label the 2019 and 2023 of the same point one after the other, in the same view. Don't look up the
-model's output, MapBiomas or Hansen for a point while labeling it.
+Each date is labeled on its own. 2023 was labeled first; 2019 is labeled from its own batch file
+(`ref2019/`), which has only the 2019 columns and PlanetScope crops, so the 2023 label is never in
+view. Don't open `aoi_sample.csv` in the tool to label 2019, since it shows both dates. Don't look up
+the model's output, MapBiomas or Hansen for a point while labeling it. Before 2019, a 30-point pilot
+measures PlanetScope against Esri (task 4.11).
 
-**Give the two dates different labels only when you can see the change itself** (a clearing
-appears, regrowth closes in). If the place looks the same in both images, both labels must be the
-same, even if you hesitate on which one it is. Why this matters: most of the AOI is stable forest
+**Cross-date check, after both dates and the blind repeats.** Every point whose two labels differ is
+opened with both images side by side. Keep the different labels only when you can see the change
+itself (a clearing appears, regrowth closes in). If the place looks the same in both images, give
+both dates the label the sharper image supports, and write the reason in `aoi_adjudication.csv`.
+Why this matters: most of the AOI is stable forest
 (~16,400 ha), so a single point wrongly labeled forest→non-forest is read as real deforestation
 scaled up by that stratum's size. In a dry run with random labeling noise of ~5-7% per date, the
 estimated loss went from 82 ha mapped to roughly 1,800-2,600 ha, entirely from noise.

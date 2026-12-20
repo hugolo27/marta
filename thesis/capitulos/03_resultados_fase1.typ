@@ -263,7 +263,8 @@ sobreestime el bosque o que el arbustal bajo no se vea desde arriba en una image
 - *Parcela y definiciones.* La parcela de 0,5 ha cumple el mínimo de superficie del MDL por
   construcción y aproxima el de 1 ha del FREL.
 - *2019 sobre Planet.* Sin imagen de 2 m o mejor para 2019, esa fecha se etiqueta sobre Planet
-  (3 m), donde puede no verse cada copa; los puntos cercanos al umbral se marcan. La exactitud
+  (3 m), donde puede no verse cada copa; los puntos cercanos al umbral se marcan, y el error de Planet se
+  mide antes con un piloto contra Esri sobre puntos de 2023. La exactitud
   de 2019 y las áreas de cambio ajustadas por error esperan a ese etiquetado.
 
 == Antecedente: la CNN de 3×3

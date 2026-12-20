@@ -295,6 +295,11 @@ conclusión general. El diseño, fijado antes de interpretar:
   ni Google Earth Pro sobre el área del proyecto, y se usa Planet (PlanetScope, 3 m) con el
   mismo protocolo y sin ver la etiqueta de 2023: a 3 m puede no verse cada copa, pero lo que
   decide la pérdida es si un punto que en 2023 no es bosque era monte o ya estaba desmontado.
+  Los 340 puntos se etiquetan en 2019, también los que son bosque en 2023, para poder ver la
+  ganancia. No se afirma que 3 m sea alta resolución en el sentido de VM0007: la exactitud de 2019
+  se informa como apoyada en una referencia más débil que la de 2023. Antes de usar Planet se mide
+  su error con 30 puntos de 2023 etiquetados sobre Planet y comparados con su etiqueta de Esri,
+  con la misma vara que el piloto de CBERS.
   Sentinel-2 no sirve de referencia, porque es la entrada del propio modelo.
 - *Interpretación por cruces:* cada punto se juzga en la parcela de 0,5 ha que lo rodea, como
   en Bastin et al. (2017). El intérprete solo marca cuáles de 25 cruces (4 % cada una) caen
@@ -307,4 +312,8 @@ conclusión general. El diseño, fijado antes de interpretar:
   por muestra, con identificadores nuevos y en orden aleatorio. No hubo una segunda persona
   disponible, así que la repetición la hace el mismo intérprete, que además es el autor del
   modelo, y se hace al menos 14 días después de la primera pasada en 2023 y 15 en 2019. Se declara como limitación.
+- *Revisión entre fechas:* como 2019 se etiqueta sin ver 2023, el ruido de cada fecha podría
+  inventar cambio, y en el estrato de bosque estable cada punto representa unas 166 ha. Antes de
+  estimar áreas, todo punto con etiquetas distintas en 2019 y 2023 se revisa con las dos imágenes:
+  el cambio queda solo si se ve. La revisión puede quitar cambio pero no agregarlo, y eso se declara.
 
