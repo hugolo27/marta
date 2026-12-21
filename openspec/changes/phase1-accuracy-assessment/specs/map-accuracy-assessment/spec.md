@@ -56,6 +56,17 @@ The system SHALL assess each date's AOI map (2019, 2023), collapsed to forest an
 - **WHEN** either date has fewer than 50 interpreted points in a class or overall accuracy below 90%
 - **THEN** the system reports the failure with the error analysis (which class, which confusion, which landscape), does not present the change map as meeting the bar, and marks the classifier as requiring a further change before Fase 2 relies on it
 
+### Requirement: Accuracy is also reported against VM0048
+The system SHALL report forest and deforestation user's and producer's accuracy against the VM0048 benchmark-map bars (VMD0055 v1.2) next to the VM0007 gate, with the number of points used per map class and whether their plots overlap.
+
+#### Scenario: Both bars reported
+- **WHEN** the AOI accuracy is computed
+- **THEN** the results hold the VM0007 gate and the VM0048 checks (forest above 90%, deforestation 70% or more), each with the point counts it used
+
+#### Scenario: Mapped deforestation too small for 100 points
+- **WHEN** the mapped deforestation cannot hold 100 non-overlapping plots
+- **THEN** the results state how many non-overlapping plots it holds and which points the VM0048 check used
+
 ### Requirement: Error-adjusted change area estimation
 The system SHALL estimate, from the reference sample, the area of forest loss, forest gain, stable forest and stable non-forest over the AOI using a stratified estimator of area and accuracy. It SHALL report the error-adjusted area with a 95% confidence interval alongside the mapped (pixel-count) area.
 

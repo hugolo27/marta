@@ -1,0 +1,13 @@
+point_id,lon,lat,label_2023,crown_2023,patch_2023,height_2023,near_threshold_2023,narrow_strip_2023,imagery_source_2023,imagery_date_2023,uninterpretable_reason,notes
+A001,-58.2910800,-20.2223147,nonforest,lt10,,,yes,,esri_wayback,2023-04-01,,
+A002,-58.6014479,-23.3147651,nonforest,10to25,plot,indeterminate,,,esri_wayback,2023-10-15,,
+A003,-58.0859946,-20.2598643,nonforest,lt10,,,,,esri_wayback,2023-04-09,,
+A004,-58.4050107,-22.4786404,nonforest,10to25,plot,indeterminate,,,esri_wayback,2023-09-23,,
+A005,-58.6857099,-23.5170657,nonforest,10to25,plot,indeterminate,yes,,esri_wayback,2023-12-01,,
+A006,-58.6862489,-23.5414100,nonforest,10to25,plot,indeterminate,,,esri_wayback,2023-12-01,,
+A007,-58.4047301,-22.4797267,nonforest,10to25,plot,indeterminate,,,esri_wayback,2023-09-23,,
+A008,-58.6170786,-23.5130232,nonforest,10to25,plot,indeterminate,yes,,esri_wayback,2023-12-01,,
+A009,-58.4035612,-22.4794660,nonforest,10to25,plot,indeterminate,,,esri_wayback,2023-09-23,,
+A010,-58.4093920,-22.4794151,nonforest,10to25,plot,indeterminate,yes,,esri_wayback,2023-09-23,,
+A011,-60.0874411,-22.3071248,nonforest,lt10,,,yes,,esri_wayback,2023-05-23,,
+A012,-58.1277663,-20.2366877,forest,ge25,plot,indeterminate,yes,,esri_wayback,2023-04-09,,

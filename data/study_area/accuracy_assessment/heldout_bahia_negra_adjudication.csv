@@ -1,0 +1,5 @@
+point_id,date,label,crown,patch,height,near_threshold,narrow_strip,reason
+BAH011,2023,nonforest,lt10,,,no,,"third reading, interpreter's judgement, no visual reason noted"
+BAH064,2023,forest,ge25,plot,indeterminate,yes,,"third reading, interpreter's judgement, no visual reason noted"
+BAH072,2023,nonforest,lt10,,,yes,,"third reading, interpreter's judgement, no visual reason noted"
+BAH095,2023,nonforest,lt10,,,no,,"third reading, interpreter's judgement, no visual reason noted"

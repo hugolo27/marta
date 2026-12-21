@@ -265,12 +265,18 @@ activación, así que no admite esta explicación.
 otros mapas, no con el terreno. El test final usa la vara que el propio proyecto del caso
 de estudio fija para su monitoreo (VM0007): puntos interpretados sobre imagen de alta
 resolución, al menos 50 por clase, exactitud general ≥ 90 %. Para proyectos nuevos, Verra
-reemplazó VM0007 por VM0048 y su módulo VMD0055, que miden la exactitud de otra forma: la del
-usuario y la del productor de la clase bosque tienen que superar el 90 %, o el 80 % donde al
-menos la mitad del bosque de la jurisdicción tiene menos de 50 % de copa. En VM0048 esa vara
-se aplica al mapa de bosque de referencia de la jurisdicción, no al mapa de un proyecto, y la
-definición de bosque la fija Verra para cada jurisdicción; para Paraguay todavía no está
-publicada. Se informan las dos varas. El diseño, fijado antes de interpretar:
+reemplazó VM0007 por VM0048 y su módulo VMD0055 (versión 1.2, vigente desde el 9 de
+diciembre de 2026), que miden de otra forma: el área de pérdida sale de una muestra
+interpretada sobre imagen de 10 m o mejor, y el mapa solo organiza ese muestreo. Al mapa de
+bosque de referencia le pide exactitud del usuario y del productor mayor a 90 % en bosque y de
+70 % o más en deforestación, o 80 % y 60 % donde al menos la mitad del bosque de la
+jurisdicción tiene menos de 50 % de copa, con 100 observaciones por clase del mapa, o menos si
+la deforestación mapeada no alcanza para 100 parcelas sin superponerse (VMD0055 v1.2, p. 157).
+Esa vara se aplica al mapa de bosque de referencia de la jurisdicción y, si el proyecto
+presenta uno propio, también a ese; la definición de bosque la fija Verra para cada
+jurisdicción y para Paraguay todavía no está publicada. Se informan las dos varas, como se
+acordó con el orientador: VM0007 para comparar con lo que reporta el proyecto, y VM0048 para la
+conclusión general. El diseño, fijado antes de interpretar:
 
 - *Muestra estratificada de 340 puntos* en seis estratos: pérdida y ganancia mapeadas, el
   cambio que el post-proceso descartó, una franja de 60 m alrededor del cambio y de la
@@ -285,8 +291,16 @@ publicada. Se informan las dos varas. El diseño, fijado antes de interpretar:
   interpretar dos veces.
 - *Imagen de referencia:* Esri World Imagery Wayback (alrededor de 0,5 m) donde hay una
   captura del mismo año, con su fecha registrada por punto, y CBERS-4A WPM (2 m) donde no la
-  hay. Cuánto error agrega CBERS se midió antes de usarlo (capítulo 3). Sentinel-2 no sirve de
-  referencia, porque es la entrada del propio modelo.
+  hay. Cuánto error agrega CBERS se midió antes de usarlo (capítulo 3). Para 2019 no hay Esri
+  ni Google Earth Pro sobre el área del proyecto, y se usa Planet (PlanetScope, 3 m) con el
+  mismo protocolo y sin ver la etiqueta de 2023: a 3 m puede no verse cada copa, pero lo que
+  decide la pérdida es si un punto que en 2023 no es bosque era monte o ya estaba desmontado.
+  Los 340 puntos se etiquetan en 2019, también los que son bosque en 2023, para poder ver la
+  ganancia. No se afirma que 3 m sea alta resolución en el sentido de VM0007: la exactitud de 2019
+  se informa como apoyada en una referencia más débil que la de 2023. Antes de usar Planet se mide
+  su error con 30 puntos de 2023 etiquetados sobre Planet y comparados con su etiqueta de Esri,
+  con la misma vara que el piloto de CBERS.
+  Sentinel-2 no sirve de referencia, porque es la entrada del propio modelo.
 - *Interpretación por cruces:* cada punto se juzga en la parcela de 0,5 ha que lo rodea, como
   en Bastin et al. (2017). El intérprete solo marca cuáles de 25 cruces (4 % cada una) caen
   sobre copa; la clase de copa y la etiqueta salen del conteo. La superficie la cumple la
@@ -294,8 +308,12 @@ publicada. Se informan las dos varas. El diseño, fijado antes de interpretar:
   FREL, la parcela aproxima el mínimo de 1 ha. Las dos cosas se declaran como limitación.
 - *Resultado central:* la exactitud del usuario y del productor de la clase pérdida. En un
   área casi intacta, la exactitud general es alta casi sin importar el mapa de cambio.
-- *Consistencia del intérprete:* repetición a ciegas del 20 % de los puntos (128), sorteados
+- *Consistencia del intérprete:* repetición a ciegas del 20 % de los puntos (128 en 2023 y 68 del área del proyecto en 2019), sorteados
   por muestra, con identificadores nuevos y en orden aleatorio. No hubo una segunda persona
   disponible, así que la repetición la hace el mismo intérprete, que además es el autor del
-  modelo, y se hace al menos 14 días después de la primera pasada. Se declara como limitación.
+  modelo, y se hace al menos 14 días después de la primera pasada en 2023 y 15 en 2019. Se declara como limitación.
+- *Revisión entre fechas:* como 2019 se etiqueta sin ver 2023, el ruido de cada fecha podría
+  inventar cambio, y en el estrato de bosque estable cada punto representa unas 166 ha. Antes de
+  estimar áreas, todo punto con etiquetas distintas en 2019 y 2023 se revisa con las dos imágenes:
+  el cambio queda solo si se ve. La revisión puede quitar cambio pero no agregarlo, y eso se declara.
 

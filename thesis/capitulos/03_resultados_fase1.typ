@@ -13,7 +13,7 @@ clasificador operativo, porque solo ella admite explicaciones por predicción. C
 mapeó el cambio 2019-2023 del área del proyecto y se sorteó la muestra de referencia.
 
 Interpretada la referencia de 2023, la U-Net *no alcanza* el 90 % con la definición de bosque
-del proyecto (25 % de copa): 75,5 % de exactitud general en el área del proyecto y entre 52 % y
+del proyecto (25 % de copa): 75,5 % de exactitud general en el área del proyecto y entre 51 % y
 77 % en las regiones reservadas. Con la definición nacional (10 % de copa) llega a 97,5 % en el
 área del proyecto. La diferencia tiene una causa identificada: MapBiomas Chaco, de donde salen
 las etiquetas de entrenamiento, cuenta como bosque el monte ralo y el arbustal, y la U-Net
@@ -150,15 +150,26 @@ desacuerdos caen en el umbral de 25 % de copa, 3 hacia un lado y 2 hacia el otro
 sentido dominante. Como las dos pasadas se hicieron el mismo día, el 83 % es una cota
 superior. CBERS queda entonces solo para los puntos sin captura de Esri del año (338 de 640),
 con ese 17 % informado como error conocido. Para 2019 no se encontró imagen de 2 m o mejor
-sobre el área del proyecto, ni en Esri ni en Google Earth Pro, y la referencia de ese año
-queda pendiente.
+sobre el área del proyecto, ni en Esri ni en Google Earth Pro; esa fecha se etiqueta con Planet
+(3 m), decisión del 19 de diciembre de 2026.
 
 == Exactitud contra la referencia (2023)
 
 Se interpretaron a ciegas los 640 puntos para 2023: los 340 del área del proyecto (101 sobre
 Esri y 239 sobre CBERS-4A, de los cuales los 30 del piloto conservan su etiqueta de Esri) y los
-300 de las regiones reservadas. Ningún punto quedó sin interpretar. Las cifras son anteriores a
-la repetición ciega del 20 % y pueden moverse cuando se adjudiquen los desacuerdos.
+300 de las regiones reservadas. Ningún punto quedó sin interpretar. Las cifras usan las etiquetas
+finales, después de la repetición ciega del 20 % y de resolver sus desacuerdos.
+
+*Consistencia del intérprete.* El 21 de diciembre de 2026, 14 días después de la primera pasada,
+se repitieron a ciegas 128 puntos (68 del área del proyecto y 20 por región reservada). La
+etiqueta coincidió en 115 (89,8 %; intervalo de Wilson al 95 %, 83,4 a 94,0 %): 60 de 63 sobre
+Esri (95,2 %) y 55 de 65 sobre CBERS (84,6 %). Los 13 desacuerdos caen en el umbral de 25 % de
+copa. No son simétricos: en 12 la repetición vio menos copa, y los 10 de CBERS van todos en ese
+sentido. Con la definición nacional la coincidencia baja a 82,0 %. Los 36 puntos en los que
+cambió la clase de copa se leyeron una tercera vez, y esa lectura es la etiqueta final: coincidió
+con la repetición en 22, con la primera pasada en 13 y con ninguna en 1. Cambiaron 9 etiquetas
+de bosque o no bosque, y la exactitud general del área del proyecto quedó igual en tres
+decimales.
 
 *Área del proyecto.* Exactitud estimada con Stehman (2014), con intervalo de confianza al 95 %:
 
@@ -166,11 +177,11 @@ la repetición ciega del 20 % y pueden moverse cuando se adjudiquen los desacuer
   columns: (1fr, auto, auto),
   align: (left, center, center),
   table.header([*Medida*], [*MDL (25 % de copa)*], [*FREL (10 % de copa)*]),
-  [Exactitud general], [0,755 (0,681 a 0,829)], [0,975 (0,952 a 0,998)],
+  [Exactitud general], [0,755 (0,681 a 0,829)], [0,975 (0,952 a 0,997)],
   [Usuario, bosque], [0,755 (0,681 a 0,829)], [0,978 (0,955 a 1)],
   [Productor, bosque], [0,999], [0,997],
-  [Usuario, no bosque], [0,786 (0,524 a 1)], [0,243 (0,106 a 0,380)],
-  [Productor, no bosque], [0,012 (0,005 a 0,019)], [0,040 (0 a 0,079)],
+  [Usuario, no bosque], [0,804 (0,540 a 1)], [0,290 (0,131 a 0,449)],
+  [Productor, no bosque], [0,012 (0,005 a 0,020)], [0,046 (0,001 a 0,092)],
 )
 
 Con la definición del proyecto, la vara de VM0007 *no se cumple*: hay puntos suficientes (227
@@ -179,21 +190,24 @@ del 90 %. Tampoco se cumple la de VM0048, ni en su versión de 90 % ni en la de 
 exactitud del usuario del bosque es 75,5 %. El error tiene un solo sentido: el mapa casi no
 omite bosque (productor 0,999) pero llama bosque a mucho de lo que no lo es. De los 227 puntos
 mapeados como bosque, 73 son vegetación leñosa con copa entre 10 % y 25 %. Sin los puntos
-marcados como cercanos al umbral (106), la exactitud general sube a 83,4 % (76,6 % a 90,2 %;
-234 puntos): una parte del error está en el límite mismo del 25 %, donde también desacordaron
-CBERS y Esri en el piloto.
+marcados como cercanos al umbral (103), la exactitud general sube a 83,2 % (76,3 % a 90,1 %;
+237 puntos): una parte del error está en el límite mismo del 25 %, donde también desacordaron
+CBERS y Esri en el piloto y las dos pasadas del intérprete.
 
 Con la definición nacional, la clase bosque supera el 90 % de usuario y de productor que pide
 VM0048. Ese resultado hay que leerlo con cuidado: el área del proyecto es casi toda bosque, y la
-clase no bosque, que es donde se vería una pérdida, se detecta mal (productor 0,040).
+clase no bosque, que es donde se vería una pérdida, se detecta mal (productor 0,046).
 
 *Pérdida mapeada.* El estrato de pérdida coincide con la clase pérdida del mapa, así que sus 50
 puntos ya acotan la exactitud del usuario de esa clase sin esperar a 2019: si un punto sigue
 siendo bosque en 2023, la pérdida mapeada ahí es error, sea cual sea su estado en 2019. Con la
-definición del proyecto siguen siendo bosque 14 de los 50, y la exactitud del usuario de la
-pérdida queda en 72 % como máximo. Con la definición nacional siguen siendo bosque 47 de los
+definición del proyecto siguen siendo bosque 12 de los 50, y la exactitud del usuario de la
+pérdida queda en 76 % como máximo. Con la definición nacional siguen siendo bosque 47 de los
 50, y el máximo cae a 6 %: casi toda la pérdida mapeada es monte que se raleó sin bajar del
-10 % de copa. Estos 50 puntos se interpretaron todos sobre Esri.
+10 % de copa. Estos 50 puntos se interpretaron todos sobre Esri. Para VM0048 hay una restricción
+más: las parcelas no deben superponerse, y en las 5,1 ha de pérdida mapeada entran unas 9 de las
+50 sin superponerse. Si se usan solo esas, o las 50 con esas 9 como control, queda a decisión del
+orientador.
 
 *Regiones reservadas.* Las mismas medidas, con el mapa de la U-Net en cada punto. Para eso se
 reprodujo la clasificación de cada región completa en las ventanas que cubren cada punto, y se
@@ -206,10 +220,10 @@ los 340 puntos.
   table.header([*Región*], [*Definición*], [*Exactitud general*], [*IC 95 %*], [*Usuario (bosque)*], [*Productor (bosque)*]),
   [Filadelfia], [MDL], [0,771], [0,689 a 0,854], [1,000], [0,385],
   [], [FREL], [0,659], [0,564 a 0,754], [1,000], [0,296],
-  [Bahía Negra], [MDL], [0,601], [0,513 a 0,690], [0,601], [1,000],
-  [], [FREL], [0,721], [0,635 a 0,807], [0,721], [1,000],
-  [Pozo Colorado], [MDL], [0,519], [0,420 a 0,617], [0,495], [1,000],
-  [], [FREL], [0,712], [0,627 a 0,798], [0,712], [0,981],
+  [Bahía Negra], [MDL], [0,609], [0,522 a 0,697], [0,609], [1,000],
+  [], [FREL], [0,697], [0,611 a 0,784], [0,697], [1,000],
+  [Pozo Colorado], [MDL], [0,506], [0,406 a 0,605], [0,481], [1,000],
+  [], [FREL], [0,719], [0,636 a 0,802], [0,719], [0,981],
 )
 
 Ninguna región llega al 90 % con ninguna definición. El error cambia de sentido según el
@@ -226,9 +240,9 @@ entrenamiento. Sobre los 640 puntos, en conteos simples sin los pesos de la mues
 para diagnosticar, no son exactitudes):
 
 - La U-Net coincide con MapBiomas 2023 en el 79 % de los puntos (505), más que con la
-  referencia (62 %, 394). MapBiomas coincide con la referencia en el 56 % (357).
-- De los 179 puntos que la referencia lee como leñosos con copa entre 10 % y 25 %, MapBiomas
-  llama bosque a 156 y la U-Net a 106. De los 156, 139 están en la clase 6 de MapBiomas.
+  referencia (62 %, 395). MapBiomas coincide con la referencia en el 55 % (350).
+- De los 175 puntos que la referencia lee como leñosos con copa entre 10 % y 25 %, MapBiomas
+  llama bosque a 155 y la U-Net a 104. De los 155, 137 están en la clase 6 de MapBiomas.
 
 El documento técnico de MapBiomas Chaco Colección 5 explica por qué. Las cuatro clases que el
 dataset agrupa como bosque son bosque cerrado (cobertura de 65 % o más), bosque abierto (20 % a
@@ -237,9 +251,9 @@ todas la cobertura es de árboles, arbustos o una mezcla. La definición del pro
 copa de árboles. El mapa hereda una definición más amplia, y quitar solo el bosque ralo no
 alcanzaría, porque casi todo el monte ralo de la referencia cae en la clase inundable.
 
-Un dato queda abierto: en los 170 puntos que la referencia lee con menos de 10 % de copa,
-MapBiomas igual marca bosque en 97. La proporción es la misma sobre Esri (47 de 81) que sobre
-CBERS (50 de 89), así que no viene de la imagen de menor resolución. Puede ser que MapBiomas
+Un dato queda abierto: en los 181 puntos que la referencia lee con menos de 10 % de copa,
+MapBiomas igual marca bosque en 105. La proporción es la misma sobre Esri (47 de 81) que sobre
+CBERS (58 de 100), así que no viene de la imagen de menor resolución. Puede ser que MapBiomas
 sobreestime el bosque o que el arbustal bajo no se vea desde arriba en una imagen óptica.
 
 == Limitaciones de la evaluación
@@ -255,12 +269,20 @@ sobreestime el bosque o que el arbustal bajo no se vea desde arriba en una image
   y dos estaciones. Un desacuerdo entre mapa y referencia no siempre es error del mapa.
 - *Repetición por la misma persona.* La consistencia del intérprete se mide con él mismo y no
   con un segundo intérprete.
+- *Sesgo entre pasadas sobre CBERS.* La repetición vio menos copa que la primera pasada, y solo
+  cubrió el 20 % de los puntos: en el resto de los puntos de CBERS puede quedar bosque de más.
+- *Desacuerdos resueltos por juicio propio.* La tercera lectura la hizo el mismo intérprete el
+  mismo día que la repetición, con identificadores nuevos y sin ver las lecturas anteriores, pero
+  sabiendo que eran puntos en desacuerdo y que en la segunda pasada había visto menos copa. No se
+  anotó un motivo visual por punto, como pedía el protocolo.
 - *CBERS-4A donde no hay Esri.* El 70 % de los puntos del área del proyecto se interpretaron
   sobre CBERS (2 m), con el 17 % de desacuerdo medido en el piloto como error conocido.
 - *Parcela y definiciones.* La parcela de 0,5 ha cumple el mínimo de superficie del MDL por
   construcción y aproxima el de 1 ha del FREL.
-- *2019 sin referencia.* Sin imagen de 2 m o mejor para 2019 sobre el área del proyecto, la
-  exactitud de esa fecha y las áreas de cambio ajustadas por error quedan pendientes.
+- *2019 sobre Planet.* Sin imagen de 2 m o mejor para 2019, esa fecha se etiqueta sobre Planet
+  (3 m), donde puede no verse cada copa; los puntos cercanos al umbral se marcan, y el error de Planet se
+  mide antes con un piloto contra Esri sobre puntos de 2023. La exactitud
+  de 2019 y las áreas de cambio ajustadas por error esperan a ese etiquetado.
 
 == Antecedente: la CNN de 3×3
 
@@ -488,9 +510,8 @@ documento hasta la corrida exacta que lo produjo.
 
 == Próximos pasos
 
-- Fase 1: completar la repetición ciega del 20 % y adjudicar los desacuerdos; conseguir la
-  referencia de 2019 (imagen de Planet o, si no llega, una lectura de cambio o no cambio sobre
-  CBERS-4 de 5 m, declarada como limitación) y calcular el área de pérdida ajustada por error
+- Fase 1: conseguir la
+  referencia de 2019 con Planet (3 m), con su repetición ciega de 68 puntos, y calcular el área de pérdida ajustada por error
   (Stehman, 2014; Olofsson et al., 2014).
 - Fase 2: estimación de carbono (altura de dosel + calibración GEDI L4A + conversión a
   CO2e): propuesta, sin implementar.

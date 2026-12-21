@@ -89,16 +89,21 @@ def accuracy(used, ref, mp, design, n_strata):
     }
 
 
-def assess_region(name):
-    design = {r["point_id"]: r for r in read_csv(OUT_DIR / f"heldout_{name}_sample_design.csv")}
+def load_labels(name):
     labels = {r["point_id"]: r for r in read_csv(OUT_DIR / f"heldout_{name}_sample.csv")}
-    mapped = {r["point_id"]: r for r in read_csv(OUT_DIR / f"heldout_{name}_map.csv")}
     adjudication = OUT_DIR / f"heldout_{name}_adjudication.csv"
     if adjudication.exists():
         for a in read_csv(adjudication):
             for f in rl.DATE_FIELDS:
                 if a.get(f, "").strip():
                     labels[a["point_id"]][f"{f}_2023"] = a[f]
+    return labels
+
+
+def assess_region(name):
+    design = {r["point_id"]: r for r in read_csv(OUT_DIR / f"heldout_{name}_sample_design.csv")}
+    labels = load_labels(name)
+    mapped = {r["point_id"]: r for r in read_csv(OUT_DIR / f"heldout_{name}_map.csv")}
 
     refs = {pid: rl.parse(labels[pid], "2023") for pid in design}
     used = [pid for pid in design if refs[pid] and mapped[pid]["map_2023"]]
