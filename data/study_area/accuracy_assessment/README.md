@@ -115,6 +115,23 @@ looking at the first pass. Disagreements go into `aoi_adjudication.csv` with col
 `point_id,date,label,crown,patch,height,near_threshold,narrow_strip,reason` (only the fields that
 change need a value). The final numbers use the adjudicated records.
 
+**2023 repeat, done 2026-12-21** (`scripts/42_score_blind_repeat.py`, results in
+`repeat2023/repeat2023_results.json`). Same interpreter, 14 days after the first pass:
+
+| Batch | Agree (forest/non-forest) | Wilson 95% |
+|---|---|---|
+| Esri | 60/63 (95.2%) | 86.9-98.4% |
+| CBERS-4A | 55/65 (84.6%) | 73.9-91.4% |
+| All | 115/128 (89.8%) | 83.4-94.0% |
+
+All 13 disagreements are at the 25% crown boundary, and 12 go from forest to non-forest, including
+the 10 on CBERS: the repeat read less crown. Only 20% of the points were repeated, so the rest of
+the CBERS labels may carry the same shift. The 36 points whose crown class differed were read a
+third time (`adjudication2023/`), and that reading is the final label: it sides with the repeat in
+22, with the first pass in 13 and with neither in 1 (BAH064, confirmed by the interpreter). 9
+labels changed. The interpreter knew these were disagreements, and noted no visual reason per
+point, so the `reason` column records only that it is their judgement.
+
 The FREL wording comes from the 2016 FREL submission, section 2.3 ("Definición de bosque nativo"),
 read through a text extraction; check it and its page against the original PDF before citing it
 (task 1.4).
@@ -122,6 +139,7 @@ read through a text extraction; check it and its page against the original PDF b
 ## Running the assessment
 
 ```bash
+.venv/bin/python scripts/42_score_blind_repeat.py          # agreement + *_adjudication.csv, before the two below
 .venv/bin/python scripts/28_assess_aoi_accuracy.py         # AOI: per-date gate + error-adjusted areas
 .venv/bin/python scripts/30_assess_heldout_accuracy.py assess  # held-out regions
 ```
