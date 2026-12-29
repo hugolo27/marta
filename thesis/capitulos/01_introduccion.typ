@@ -66,7 +66,8 @@ reporte de monitoreo (MRV).
 *Incluido*: clasificación CNN sobre un área acotada del Chaco evaluada contra un baseline
 Random Forest, Grad-CAM evaluado cualitativamente como mecanismo de auditoría, una
 estimación de carbono/CO2 calibrada con GEDI, una extensión predictiva (CA-Markov vs.
-_deep learning_ espaciotemporal, confirmada como núcleo obligatorio por el tutor), una
+_deep learning_ espaciotemporal) que pasa de medir la pérdida ya ocurrida a proyectar dónde
+es más probable la siguiente, y que se valida prediciendo un año ya observado, una
 demo de auditoría contra un proyecto real registrado (verificación independiente de la
 parte _observada_ de sus reportes de monitoreo, sin evaluar adicionalidad ni línea base),
 un prototipo funcional/demostrable, y este documento con su defensa.

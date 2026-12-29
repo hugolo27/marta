@@ -265,8 +265,8 @@ sobreestime el bosque o que el arbustal bajo no se vea desde arriba en una image
 == Antecedente: la CNN de 3×3
 
 Antes de la U-Net, el clasificador con contexto era una CNN chica y propia con un bloque de
-3×3 píxeles, comparada con el mismo Random Forest bajo reglas equivalentes. Por indicación del
-tutor se reemplazó por la U-Net (capítulo 2). Las secciones siguientes documentan ese camino y
+3×3 píxeles, comparada con el mismo Random Forest bajo reglas equivalentes. Se reemplazó por
+la U-Net por las razones del capítulo 2. Las secciones siguientes documentan ese camino y
 sus resultados, que ya no son los del sistema.
 
 === Resultados sobre el AOI

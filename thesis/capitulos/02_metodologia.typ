@@ -92,7 +92,8 @@ Fase 1. En todo el trabajo, la dispersión entre semillas se reporta como desví
 == Segmentación con U-Net
 
 Con la entrada de 3×3, la CNN tenía 100.707 pesos para 234 números de entrada, un modelo
-demasiado grande para lo que ve. Por indicación del tutor, el clasificador con contexto pasa a
+demasiado grande para lo que ve. Para aprovechar el contexto espacial sin perder la
+correspondencia píxel a píxel con las etiquetas de MapBiomas, el clasificador con contexto pasa a
 ser una U-Net @ronneberger2015unet que segmenta: recibe un recorte de imagen y devuelve una
 clase por píxel, y se evalúa con el coeficiente Dice @dice1945measures: dos veces las celdas
 en que coinciden su mapa y el de referencia, dividido por la suma de las celdas de esa clase en
