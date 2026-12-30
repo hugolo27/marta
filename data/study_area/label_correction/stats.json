@@ -1,0 +1,75 @@
+{
+  "tiles": 3603,
+  "height_m": 3,
+  "cover": 0.25,
+  "cells_by_split_and_year": {
+    "train": {
+      "2019": {
+        "bosque": 1527772,
+        "pasto": 1355029,
+        "cultivo": 340555,
+        "other": 209373,
+        "monte_ralo": 532199
+      },
+      "2023": {
+        "bosque": 1602346,
+        "pasto": 1395863,
+        "cultivo": 479281,
+        "other": 97610,
+        "monte_ralo": 541380
+      }
+    },
+    "test": {
+      "2019": {
+        "bosque": 681079,
+        "pasto": 774351,
+        "cultivo": 99861,
+        "other": 99554,
+        "monte_ralo": 282563
+      },
+      "2023": {
+        "bosque": 729181,
+        "pasto": 812395,
+        "cultivo": 191192,
+        "other": 39126,
+        "monte_ralo": 284298
+      }
+    },
+    "val": {
+      "2019": {
+        "bosque": 470535,
+        "pasto": 467828,
+        "cultivo": 75455,
+        "other": 57852,
+        "monte_ralo": 185802
+      },
+      "2023": {
+        "bosque": 511717,
+        "pasto": 511775,
+        "cultivo": 168102,
+        "other": 35019,
+        "monte_ralo": 198795
+      }
+    }
+  },
+  "forest_cells": {
+    "2019": {
+      "forest_before": 3990434,
+      "kept": 2679386,
+      "to_monte_ralo": 1000564,
+      "ignored_one_year": 310484,
+      "ignored_no_height": 0,
+      "differs_at_2m": 223667,
+      "differs_at_5m": 811751
+    },
+    "2023": {
+      "forest_before": 3990740,
+      "kept": 2843244,
+      "to_monte_ralo": 1024473,
+      "ignored_one_year": 123023,
+      "ignored_no_height": 0,
+      "differs_at_2m": 238505,
+      "differs_at_5m": 855091
+    }
+  }
+}

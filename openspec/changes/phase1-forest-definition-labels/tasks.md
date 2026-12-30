@@ -2,15 +2,15 @@
 
 ## 1. Rules fixed beforehand
 
-- [ ] 1.1 Write `data/study_area/label_correction/README.md` with the thresholds, their sources, the date rule, the comparison rule of the retrained models and the agreement already seen; hash it and log it to MLflow. Verified by the hash being logged before any corrected label exists
+- [x] 1.1 Write `data/study_area/label_correction/README.md` with the thresholds, their sources, the date rule, the comparison rule of the retrained models and the agreement already seen; hash it and log it to MLflow. Verified by the hash being logged before any corrected label exists
 - [ ] 1.2 Get Decreto 175/2018 from the Gaceta Oficial and check art. 3 against the copy already read. Verified by the citation and the page recorded in the README
 
 ## 2. Label correction
 
 - [ ] 2.1 Add monte ralo to `mapbiomas_legend.py` and `dataset_loader.py` as class 4 and check every script that assumes three classes. Verified by the three-class results still loading from their own paths
-- [ ] 2.2 New script: share of canopy height pixels at 3 m or more per 30 m cell of each tile, from Google Earth Engine, resumable. Verified on 5 tiles against the 1 m product
-- [ ] 2.3 Write the corrected label maps next to the originals. Verified by pasture and crop cells unchanged, and by one test per scenario of the `training-dataset` delta
-- [ ] 2.4 Report cells per class, year and split, ignored cells, and the cells that change with 2 m and 5 m. Verified by the counts adding up to the original forest cells
+- [x] 2.2 New script: share of canopy height pixels at 3 m or more per 30 m cell of each tile, from Google Earth Engine, resumable. Verified on 5 tiles against the 1 m product: done 2026-12-30, `scripts/43_correct_forest_labels.py`, largest difference 0.025
+- [x] 2.3 Write the corrected label maps next to the originals. Verified by pasture and crop cells unchanged, and by one test per scenario of the `training-dataset` delta
+- [x] 2.4 Report cells per class, year and split, ignored cells, and the cells that change with 2 m and 5 m. Verified by the counts adding up to the original forest cells: done 2026-12-30, 25.4% of the forest cells become monte ralo
 
 ## 3. Retraining
 
