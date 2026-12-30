@@ -1,12 +1,12 @@
 """Held-out accuracy for phase1-accuracy-assessment (task 6.3), two steps:
-  classify -- pulls each held-out reference point's 33x33 2023 patch (same neighborhoodToArray +
-              sampleRegions mechanism as 14_evaluate_filadelfia_holdout.py, reproject=False since
-              Filadelfia straddles UTM 20S/21S) and classifies it with the reference checkpoint.
-              Writes heldout_<region>_map.csv, a join file kept out of sight while labeling.
+  classify -- classifies each held-out reference point with the operational U-Net (seed 42, the
+              checkpoint behind the AOI map) on the 2023 dry and wet composites: the windows
+              that cover the point in the region's wall-to-wall grid (tile_inference), so the
+              class is the wall-to-wall one without classifying the whole region. Writes heldout_<region>_map.csv, a join file kept out of sight
+              while labeling. Before 2026-12-07 this step used the 33x33 patch CNN.
   assess   -- once heldout_<region>_sample.csv is interpreted, scores 2023 forest/non-forest with
               the Stehman (2014) estimator (strata are WorldCover, not our map) and the 90% bar.
-A point whose patch has any all-zero pixel (cloud gap / outside) is reported as unclassified, not
-fed to the CNN -- same convention as the held-out scripts.
+A point whose cell has a gap pixel is reported as unclassified, not guessed, as in tile_inference.
 Usage: .venv/bin/python scripts/30_assess_heldout_accuracy.py classify|assess"""
 
 import csv
@@ -15,26 +15,24 @@ import json
 import sys
 from pathlib import Path
 
-import ee
 import mlflow
-import numpy as np
+from pyproj import Transformer
+from shapely.geometry import box
 
 import accuracy_stats as st
 import dataset_loader as dl
 import gee_session
-import holdout_eval
 import reference_labels as rl
 import s2_utils
+import tile_inference
 
 assemble = importlib.import_module("08_assemble_dataset")
-train_cnn = importlib.import_module("10_train_cnn")
+unet = importlib.import_module("36_train_unet")
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = REPO_ROOT / "data" / "study_area" / "accuracy_assessment"
 EXPERIMENT_NAME = "phase1-accuracy-assessment"
-PATCH_RADIUS_PX = 16
 PERIOD = ("2023-06-01", "2023-09-30")
-BATCH = 25
 
 
 def read_csv(path):
@@ -42,43 +40,43 @@ def read_csv(path):
         return list(csv.DictReader(f))
 
 
+def classify_point(lon, lat, model, device, region):
+    """The U-Net class of the 30 m cell holding the point, or None on a gap. The point gets the
+    two windows per axis that cover it in the wall-to-wall grid of its region, so the result is
+    that run's, without classifying the whole region."""
+    epsg = tile_inference.utm_epsg(lon)
+    (_, part), = [zp for zp in tile_inference.zone_parts(region) if zp[0] == epsg]
+    full = tile_inference.area_grid(epsg, part, model.tile_px)
+    step = model.tile_px // 2
+    x, y = Transformer.from_crs("EPSG:4326", f"EPSG:{epsg}", always_xy=True).transform(lon, lat)
+    r0 = (int((full["y0"] - y) // 10) // step - 1) * step
+    c0 = (int((x - full["x0"]) // 10) // step - 1) * step
+    grid = {**full, "x0": full["x0"] + c0 * 10, "y0": full["y0"] - r0 * 10, "width": 3 * step, "height": 3 * step}
+    composite, channels = s2_utils.build_season_composite(tile_inference.grid_region(full), *PERIOD, "drywet", reproject=False)
+    (probs,), gap = tile_inference.classify(tile_inference.gee_fetcher(grid, composite, channels), grid,
+                                            unets=[tile_inference.unet_predictor(model, device)])
+    row, col = int((grid["y0"] - y) // 30), int((x - grid["x0"]) // 30)
+    return None if gap[row, col] else int(probs[:, row, col].argmax())
+
+
 def classify_region(name, model, device):
-    region = assemble.heldout_rectangle(name)
     points = read_csv(OUT_DIR / f"heldout_{name}_sample_design.csv")
-    s2, channels = s2_utils.build_season_composite(region, *PERIOD, model.season, reproject=False, clip=True)
-    patch_image = s2.select(channels).neighborhoodToArray(ee.Kernel.square(PATCH_RADIUS_PX, "pixels"))
-
-    rows, gaps = {}, set()
-    for i in range(0, len(points), BATCH):
-        batch = ee.FeatureCollection([
-            ee.Feature(ee.Geometry.Point([float(p["lon"]), float(p["lat"])]), {"point_id": p["point_id"]})
-            for p in points[i:i + BATCH]
-        ])
-        for feat in patch_image.sampleRegions(collection=batch, scale=10, properties=["point_id"]).getInfo()["features"]:
-            props = feat["properties"]
-            patch = np.stack([np.array(props[ch]) for ch in channels], axis=-1)
-            if holdout_eval.has_gap(patch):
-                gaps.add(props["point_id"])
-                continue
-            rows[props["point_id"]] = {"patch": patch}
-
-    ids = list(rows)
-    preds = holdout_eval.predict_cnn([rows[i] for i in ids], model, device) if ids else []
+    (lon, lat), (dlon, dlat) = assemble.HELDOUT_REGIONS[name]["center"], assemble.HELDOUT_REGIONS[name]["half_width_deg"]
+    region = box(lon - dlon, lat - dlat, lon + dlon, lat + dlat)
     forest_id = dl.CLASS_NAMES.index("bosque")
     out = []
     for p in points:
-        pid = p["point_id"]
-        if pid in rows:
-            pred = int(preds[ids.index(pid)])
-            out.append({"point_id": pid, "map_class": dl.CLASS_NAMES[pred], "map_2023": "forest" if pred == forest_id else "nonforest"})
+        pred = classify_point(float(p["lon"]), float(p["lat"]), model, device, region)
+        if pred is None:
+            out.append({"point_id": p["point_id"], "map_class": "", "map_2023": "", "reason": "gap"})
         else:
-            out.append({"point_id": pid, "map_class": "", "map_2023": "", "reason": "gap" if pid in gaps else "not returned"})
+            out.append({"point_id": p["point_id"], "map_class": dl.CLASS_NAMES[pred], "map_2023": "forest" if pred == forest_id else "nonforest"})
     with open(OUT_DIR / f"heldout_{name}_map.csv", "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=["point_id", "map_class", "map_2023", "reason"])
         w.writeheader()
         w.writerows(out)
     n_ok = sum(bool(o["map_2023"]) for o in out)
-    print(f"{name}: {n_ok}/{len(points)} classified, {len(points) - n_ok} unclassified (gap/not returned)")
+    print(f"{name}: {n_ok}/{len(points)} classified, {len(points) - n_ok} unclassified (gap)")
 
 
 def accuracy(used, ref, mp, design, n_strata):
@@ -124,7 +122,7 @@ def main():
     step = sys.argv[1]
     if step == "classify":
         gee_session.init()
-        model, device = train_cnn.load_checkpoint()
+        model, device = unet.load_checkpoint()
         for name in assemble.HELDOUT_REGIONS:
             classify_region(name, model, device)
         return

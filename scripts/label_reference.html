@@ -15,10 +15,37 @@
   header .muted { color: var(--muted); }
   button { font: inherit; padding: 5px 10px; border: 1px solid var(--line); background: var(--panel); border-radius: 6px; cursor: pointer; }
   button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.danger { background: var(--err); color: #fff; border-color: var(--err); }
+  #save, #discard { font-size: 18px; padding: 14px 64px; }
+  button:disabled { opacity: .4; cursor: default; }
   main { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 12px; padding: 12px 16px; }
   .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
-  .map { height: 52vh; border-radius: 6px; }
+  .map { height: 52vh; border-radius: 6px; position: relative; margin-top: 10px; }
+  /* until the photo arrives, a spinner instead of the square and crosses */
+  .map.loading .leaflet-overlay-pane, .map.loading .leaflet-marker-pane { visibility: hidden; }
+  .map.loading { background:
+      repeating-linear-gradient(0deg, transparent 0 47px, rgba(31, 111, 74, .08) 47px 48px),
+      repeating-linear-gradient(90deg, transparent 0 47px, rgba(31, 111, 74, .08) 47px 48px),
+      linear-gradient(100deg, #e4e9e2 35%, #f3f6f1 50%, #e4e9e2 65%);
+    background-size: auto, auto, 300% 100%; animation: shimmer 1.6s linear infinite; }
+  @keyframes shimmer { from { background-position: 0 0, 0 0, 100% 0; } to { background-position: 0 0, 0 0, -200% 0; } }
+  .map.loading::after { content: ""; position: absolute; top: 50%; left: 50%; width: 36px; height: 36px; margin: -18px 0 0 -18px;
+    border: 4px solid #ddd; border-top-color: var(--accent); border-radius: 50%; animation: spin 0.9s linear infinite; z-index: 600; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .nophoto { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px 24px; z-index: 500; pointer-events: none; color: var(--warn); font-weight: 600; font-size: 16px; }
+  /* no photo to label: a calm empty state, no square or crosses to tap */
+  .map.empty .leaflet-overlay-pane, .map.empty .leaflet-marker-pane { visibility: hidden; }
+  .map.empty { background: repeating-linear-gradient(0deg, transparent 0 47px, rgba(31, 111, 74, .06) 47px 48px),
+    repeating-linear-gradient(90deg, transparent 0 47px, rgba(31, 111, 74, .06) 47px 48px), #eef1ec; }
+  /* the plus is drawn with CSS, not a font glyph, so it sits exactly on the point inside its circle */
+  .cross { box-sizing: border-box; border: 1px solid transparent; border-radius: 50%; color: #ffd400; }
+  .cross::before, .cross::after { content: ""; position: absolute; left: 50%; top: 50%; background: currentColor; transform: translate(-50%, -50%); }
+  .cross::before { width: 10px; height: 2px; }
+  .cross::after { width: 2px; height: 10px; }
+  .cross:hover { border-color: #ffd400; }
+  .cross.on { background: rgba(31, 111, 74, .75); border-color: #fff; color: #fff; }
   .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+  .row[hidden] { display: none; }
   .row label.opt { border: 1px solid var(--line); border-radius: 6px; padding: 3px 8px; cursor: pointer; }
   .row input[type=radio] { display: none; }
   .row input[type=radio]:checked + span { font-weight: 600; color: var(--accent); }
@@ -38,22 +65,22 @@
   <span class="muted" id="progress"></span>
   <button id="prev">Anterior</button>
   <button id="next">Siguiente</button>
-  <button id="nextEmpty">Siguiente sin etiquetar</button>
+  <button id="nextEmpty">Siguiente pendiente</button>
   <a id="gearth" target="_blank" rel="noopener">Abrir en Google Earth</a>
-  <span class="muted">Cuadrado amarillo: 0,5 ha. Cada cruz: 4 % de cobertura.</span>
+  <span class="muted">Parcela de 0,5 ha (cuadro amarillo). Marcar las cruces que coinciden con copa de árbol.</span>
 </header>
 <main id="panels"></main>
 <footer>
-  <div class="row"><span class="k">No interpretable</span><input type="text" id="reason" placeholder="Motivo, si alguna fecha queda sin etiqueta (sin imagen del año, nubes, borrosa)"></div>
-  <div class="row"><span class="k">Notas</span><input type="text" id="notes" placeholder="Borde de desmonte, cicatriz de quema, inundado..."></div>
-  <div class="row"><button class="primary" id="save">Guardar y seguir</button><span id="status"></span></div>
+  <div class="row" hidden><span class="k">No interpretable</span><input type="text" id="reason" placeholder="Motivo, si alguna fecha queda sin etiqueta (sin imagen del año, nubes, borrosa)"></div>
+  <div class="row" hidden><span class="k">Notas</span><input type="text" id="notes" placeholder="Borde de desmonte, cicatriz de quema, inundado..."></div>
+  <div class="row" style="justify-content: center"><span id="status"></span><button class="danger" id="discard" hidden>Sin foto: descartar y continuar</button><button class="primary" id="save" disabled>Guardar y continuar</button></div>
 </footer>
 <script>
 const FIRST_RELEASE = "2018-07-01", LAST_RELEASE = "2025-06-30";
 const CROWN = [["lt10", "<10 % (0-2 cruces)"], ["10to25", "10-25 % (3-6)"], ["ge25", "≥25 % (7+)"]];
 const PATCH = [["lt0.5", "<0,5 ha"], ["0.5to1", "0,5-1 ha"], ["ge1", "≥1 ha"]];
 const HEIGHT = [["indeterminate", "indeterminada"], ["ge5", "≥5 m"], ["3to5", "3-5 m"], ["lt3", "<3 m"]];
-let data, idx = 0, releases = [], maps = [];
+let data, idx = 0, releases = [], maps = [], syncing = false, shown = 0;
 
 const $ = (id) => document.getElementById(id);
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
@@ -65,46 +92,36 @@ async function loadReleases() {
     .filter((r) => r.date >= FIRST_RELEASE && r.date <= LAST_RELEASE).sort((a, b) => a.date.localeCompare(b.date));
 }
 
-async function captureAt(release, lon, lat) {
-  const q = `geometry=${lon},${lat}&geometryType=esriGeometryPoint&sr=4326&layers=all&tolerance=0`
-    + `&mapExtent=${lon - 0.01},${lat - 0.01},${lon + 0.01},${lat + 0.01}&imageDisplay=800,800,96&returnGeometry=false&f=json`;
-  const res = await (await fetch(`${release.meta}/identify?${q}`)).json();
-  const a = (res.results || [])[0]?.attributes;
-  if (!a || !a.SRC_DATE) return null;
-  const d = String(a.SRC_DATE);
-  return { date: `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}`, sensor: a.SRC_DESC, res: a.SRC_RES, release };
-}
-
-async function capturesAt(lon, lat) {
-  const key = `cap:${lon},${lat}`;
-  const cached = store.get(key);
-  if (cached) return cached.map((c) => ({ ...c, release: releases.find((r) => r.id === c.releaseId) })).filter((c) => c.release);
-  // Captures change rarely between releases: sample every third release, then bisect only where
-  // the capture differs between neighbours, instead of querying all ~100 releases per point.
-  const cache = new Map();
-  const at = async (k) => { if (!cache.has(k)) cache.set(k, captureAt(releases[k], lon, lat).catch(() => null)); return cache.get(k); };
-  const step = 3, probes = [];
-  for (let k = 0; k < releases.length; k += step) probes.push(k);
-  if (probes[probes.length - 1] !== releases.length - 1) probes.push(releases.length - 1);
-  for (let i = 0; i < probes.length; i += 8) await Promise.all(probes.slice(i, i + 8).map(at));
-  const bisect = async (lo, hi) => {
-    if (hi - lo < 2) return;
-    const [a, b] = [await at(lo), await at(hi)];
-    if (a?.date === b?.date) return;
-    const mid = (lo + hi) >> 1;
-    await at(mid);
-    await Promise.all([bisect(lo, mid), bisect(mid, hi)]);
-  };
-  await Promise.all(probes.slice(0, -1).map((k, i) => bisect(k, probes[i + 1])));
-  const found = (await Promise.all([...cache.values()])).filter(Boolean);
-  const byDate = new Map();
-  for (const c of found) if (!byDate.has(c.date)) byDate.set(c.date, c);
-  const out = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
-  store.set(key, out.map(({ release, ...c }) => ({ ...c, releaseId: release.id })));
-  return out;
+async function capturesAt(row, note, stale) {
+  let res;
+  // the server keeps each answer, so asking again only waits for the releases still missing
+  for (let attempt = 1; ; attempt++) {
+    res = await fetch(`/captures/${row.point_id}`);
+    if (res.status !== 502 || stale()) break;
+    note(`intento ${attempt}: ${(await res.json().catch(() => ({}))).error || "Esri no respondió"}; reintentando`);
+  }
+  if (res.status === 404) throw new Error("el programa de la terminal está desactualizado. Detenerlo (Ctrl+C), volver a ejecutarlo y recargar la página");
+  if (!res.ok) throw new Error(`${(await res.json().catch(() => ({}))).error || "error " + res.status}`);
+  const found = await res.json();
+  return found.map((c) => ({ ...c, release: releases.find((r) => r.id === c.releaseId) })).filter((c) => c.release);
 }
 
 function leafOn(date) { const m = +date.slice(5, 7); return m >= 11 || m <= 4; }
+
+// Wayback serves z18-19 only where the capture is finer than ~1 m, elsewhere those tiles are 404
+// and Leaflet leaves the map blank, so probe the deepest level that exists and upscale from it.
+function tileOk(url) {
+  return new Promise((ok) => { const img = new Image(); img.onload = () => ok(true); img.onerror = () => ok(false); img.src = url; });
+}
+
+async function nativeZoom(release, lon, lat) {
+  for (const z of [19, 18, 17, 16]) {
+    const n = 2 ** z, x = Math.floor((lon + 180) / 360 * n);
+    const y = Math.floor((1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2 * n);
+    if (await tileOk(release.url.replace("{level}", z).replace("{row}", y).replace("{col}", x))) return z;
+  }
+  return 16;
+}
 
 function pickCapture(captures, year) {
   const same = captures.filter((c) => c.date.startsWith(year));
@@ -119,7 +136,29 @@ function square(lon, lat) {
   for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) {
     crosses.push([lat - dy + (2 * dy) * (i + 0.5) / 5, lon - dx + (2 * dx) * (j + 0.5) / 5]);
   }
-  return { bounds: [[lat - dy, lon - dx], [lat + dy, lon + dx]], crosses, dx: dx / 10, dy: dy / 10 };
+  return { bounds: [[lat - dy, lon - dx], [lat + dy, lon + dx]], crosses };
+}
+
+function crownFromCrosses(date) {
+  const n = maps.find((m) => m.date === date).crosses.filter((c) => c.on).length;
+  const crown = n <= 2 ? "lt10" : n <= 6 ? "10to25" : "ge25";
+  document.querySelector(`input[name="crown_${date}"][value="${crown}"]`).checked = true;
+  $(`near_${date}`).checked = [2, 3, 6, 7].includes(n);
+  $(`count_${date}`).textContent = `${n} de 25 cruces`;
+  document.querySelector(`[data-all="${date}"]`).textContent = n === 25 ? "Desmarcar todas" : "Marcar todas";
+  refreshVerdicts();
+}
+
+const crossKey = (pid, date) => `crosses:${data.file}:${pid}:${date}`;
+
+function restoreCrosses(row) {
+  for (const m of maps) {
+    const on = store.get(crossKey(row.point_id, m.date));
+    if (!on) continue;
+    on.forEach((k) => { m.crosses[k].on = true; m.crosses[k].marker.getElement().classList.add("on"); });
+    $(`count_${m.date}`).textContent = `${on.length} de 25 cruces`;
+    if (on.length === 25) document.querySelector(`[data-all="${m.date}"]`).textContent = "Desmarcar todas";
+  }
 }
 
 function radios(name, options, value) {
@@ -129,18 +168,19 @@ function radios(name, options, value) {
 function panelHtml(date, row) {
   const g = (f) => row[`${f}_${date}`] || "";
   return `<div class="panel" data-date="${date}">
-    <div class="row"><b>${date}</b><select id="cap_${date}"><option>buscando imágenes...</option></select><span id="capwarn_${date}" class="warn"></span></div>
+    <div class="row"><b>${date}</b><span class="muted" id="capname_${date}">Buscando imágenes…</span><select hidden id="cap_${date}"><option>Buscando imágenes…</option></select><span id="capwarn_${date}" class="warn"></span><button data-all="${date}" disabled>Marcar todas</button></div>
     <div class="map" id="map_${date}"></div>
-    <div class="row"><span class="k">Copa</span>${radios(`crown_${date}`, CROWN, g("crown"))}</div>
-    <div class="row"><span class="k">Cerca del umbral</span><input type="checkbox" id="near_${date}" ${g("near_threshold") ? "checked" : ""}> <span class="muted">2-3 o 6-7 cruces</span></div>
-    <div class="row"><span class="k">Parche</span>${radios(`patch_${date}`, PATCH, g("patch"))}</div>
-    <div class="row"><span class="k">Altura</span>${radios(`height_${date}`, HEIGHT, g("height"))}</div>
-    <div class="row"><span class="k">Cortina &lt;60 m</span><input type="checkbox" id="strip_${date}" ${g("narrow_strip") ? "checked" : ""}></div>
-    <div class="row"><span class="k">Fuente / fecha</span>
-      <select id="src_${date}">${["esri_wayback", "google_earth", "other"].map((s) => `<option ${s === (g("imagery_source") || "esri_wayback") ? "selected" : ""}>${s}</option>`).join("")}</select>
+    <div class="row" hidden><span class="k">Copa</span>${radios(`crown_${date}`, CROWN, g("crown"))}<span class="muted" id="count_${date}"></span>
+      <button data-none="${date}">Ninguna cruz sobre copa</button></div>
+    <div class="row" hidden><span class="k">Cerca del umbral</span><input type="checkbox" id="near_${date}" ${g("near_threshold") ? "checked" : ""}> <span class="muted">2-3 o 6-7 cruces</span></div>
+    <div class="row" hidden><span class="k">Parche</span>${radios(`patch_${date}`, PATCH, g("patch"))}</div>
+    <div class="row" hidden><span class="k">Altura</span>${radios(`height_${date}`, HEIGHT, g("height"))}</div>
+    <div class="row" hidden><span class="k">Cortina &lt;60 m</span><input type="checkbox" id="strip_${date}" ${g("narrow_strip") ? "checked" : ""}></div>
+    <div class="row" hidden><span class="k">Fuente / fecha</span>
+      <select id="src_${date}">${["esri_wayback", "google_earth", "cbers4a", "other"].map((s) => `<option ${s === (g("imagery_source") || "esri_wayback") ? "selected" : ""}>${s}</option>`).join("")}</select>
       <input type="text" id="date_${date}" value="${g("imagery_date")}" placeholder="AAAA-MM-DD" size="11"></div>
-    <div class="row"><span class="k">Sin etiqueta</span><input type="checkbox" id="skip_${date}" ${row[`label_${date}`] || !row.uninterpretable_reason ? "" : "checked"}> <span class="muted">no interpretable (escribí el motivo abajo)</span></div>
-    <div class="row"><span class="k">Etiqueta</span><span class="verdict" id="verdict_${date}"></span>
+    <div class="row" hidden><span class="k">Sin etiqueta</span><input type="checkbox" id="skip_${date}" ${row[`label_${date}`] || !row.uninterpretable_reason ? "" : "checked"}> <span class="muted">no interpretable (escribí el motivo abajo)</span></div>
+    <div class="row" hidden><span class="k">Etiqueta</span><span class="verdict" id="verdict_${date}"></span>
       ${date !== data.dates[0] ? `<button data-copy="${date}">Igual que ${data.dates[0]}</button>` : ""}</div>
   </div>`;
 }
@@ -149,11 +189,9 @@ function value(name) { return document.querySelector(`input[name="${name}"]:chec
 
 function verdict(date) {
   if ($(`skip_${date}`).checked) return "";
-  const crown = value(`crown_${date}`), patch = value(`patch_${date}`), height = value(`height_${date}`);
+  const crown = value(`crown_${date}`);
   if (!crown) return null;
-  if (crown === "lt10") return "nonforest";
-  if (!patch || !height) return null;
-  return crown === "ge25" && patch !== "lt0.5" && ["ge5", "indeterminate"].includes(height) ? "forest" : "nonforest";
+  return crown === "ge25" ? "forest" : "nonforest";
 }
 
 function refreshVerdicts() {
@@ -164,15 +202,23 @@ function refreshVerdicts() {
 }
 
 function syncMaps(source) {
+  if (syncing) return;
+  syncing = true;
   for (const m of maps) if (m !== source) m.setView(source.getCenter(), source.getZoom(), { animate: false });
+  syncing = false;
 }
 
-async function show(i) {
+async function show(i, review = false) {
+  const token = ++shown;
+  actions("loading");
   idx = (i + data.rows.length) % data.rows.length;
-  store.set(`idx:${data.file}`, idx);
   const row = data.rows[idx], lon = +row.lon, lat = +row.lat;
+  // a labeled point isn't fetched again (Esri is slow) unless asked to review it
+  if (done(row) && !review) return summary(row);
   $("pid").textContent = row.point_id;
   $("gearth").href = `https://earth.google.com/web/@${lat},${lon},200a,400d,35y,0h,0t,0r`;
+  // Any other imagery would break the blind comparison against the local crops
+  $("gearth").hidden = true;
   $("reason").value = row.uninterpretable_reason || "";
   $("notes").value = row.notes || "";
   $("status").textContent = "";
@@ -183,43 +229,124 @@ async function show(i) {
   $("panels").innerHTML = data.dates.map((d) => panelHtml(d, row)).join("");
   const sq = square(lon, lat);
   for (const d of data.dates) {
-    const m = L.map(`map_${d}`, { zoomControl: true, maxZoom: 19 }).setView([lat, lon], 17);
-    L.rectangle(sq.bounds, { color: "#ffd400", weight: 2, fill: false }).addTo(m);
-    for (const [y, x] of sq.crosses) {
-      L.polyline([[y, x - sq.dx], [y, x + sq.dx]], { color: "#ffd400", weight: 1 }).addTo(m);
-      L.polyline([[y - sq.dy, x], [y + sq.dy, x]], { color: "#ffd400", weight: 1 }).addTo(m);
-    }
+    const m = L.map(`map_${d}`, { zoomControl: true, maxZoom: 19 }).setView([lat, lon], 19);
+    m.getContainer().classList.add("loading");
+    L.rectangle(sq.bounds, { color: "#ffd400", weight: 2, fill: false, interactive: false }).addTo(m);
+    m.date = d;
+    m.crosses = sq.crosses.map((ll) => {
+      const c = { on: false, marker: L.marker(ll, { icon: L.divIcon({ className: "cross", html: "", iconSize: [20, 20] }) }).addTo(m) };
+      c.marker.on("click", () => { if (m.locked) return; c.on = !c.on; c.marker.getElement().classList.toggle("on", c.on); crownFromCrosses(d); });
+      return c;
+    });
     m.on("moveend", () => syncMaps(m));
     m.layer = null;
+    m.locked = true;
     maps.push(m);
   }
   document.querySelectorAll("#panels input").forEach((el) => el.addEventListener("change", refreshVerdicts));
+  document.querySelectorAll('#panels input[name^="crown_"]').forEach((el) => { el.disabled = true; });
+  restoreCrosses(row);
+  const setAll = (date, on) => {
+    const m = maps.find((x) => x.date === date);
+    if (m.locked) return;
+    m.crosses.forEach((c) => { c.on = on; c.marker.getElement().classList.toggle("on", on); });
+    crownFromCrosses(date);
+  };
+  document.querySelectorAll("[data-none]").forEach((b) => b.addEventListener("click", () => setAll(b.dataset.none, false)));
+  document.querySelectorAll("[data-all]").forEach((b) => b.addEventListener("click", () => {
+    setAll(b.dataset.all, maps.find((x) => x.date === b.dataset.all).crosses.some((c) => !c.on));
+  }));
   document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", () => copyFrom(data.dates[0], b.dataset.copy)));
   refreshVerdicts();
 
-  const captures = await capturesAt(lon, lat);
-  if (data.rows[idx] !== row) return;
+  if (data.images) {
+    data.dates.forEach((d, k) => {
+      if (data.images[row.point_id]) setupImage(d, maps[k], data.images[row.point_id], row);
+      else { $(`cap_${d}`).innerHTML = `<option>sin imagen para este punto</option>`; $(`capname_${d}`).textContent = "Sin imagen para este punto"; maps[k].getContainer().classList.add("empty"); setLoading(maps[k], false); }
+    });
+    return;
+  }
+  let last = "";
+  const started = Date.now(), waiting = () => token === shown && data.dates.forEach((d) => {
+    $(`capname_${d}`).textContent = `Consultando a Esri las fotos disponibles (${Math.round((Date.now() - started) / 1000)} s; según la respuesta de Esri puede tardar varios minutos)…${last ? " " + last : ""}`;
+  });
+  waiting();
+  const timer = setInterval(waiting, 1000);
+  let captures;
+  try {
+    captures = await capturesAt(row, (msg) => { last = `(${msg})`; waiting(); }, () => token !== shown);
+    if (token !== shown) return;
+  } catch (e) {
+    if (token !== shown) return;
+    data.dates.forEach((d, k) => {
+      $(`capname_${d}`).innerHTML = `<span class="err">No se pudieron obtener las fotos: ${e.message}.</span>`;
+      maps[k].getContainer().classList.add("empty");
+      setLoading(maps[k], false);
+    });
+    actions("error");
+    return;
+  } finally {
+    clearInterval(timer);
+  }
+  if (token !== shown) return;
   data.dates.forEach((d, k) => setupCaptures(d, maps[k], captures, row));
 }
 
 function setupCaptures(date, map, captures, row) {
   const sel = $(`cap_${date}`);
-  const chosen = pickCapture(captures, date) || captures.reduce((best, c) => !best || Math.abs(+c.date.slice(0, 4) - date) < Math.abs(+best.date.slice(0, 4) - date) ? c : best, null);
-  sel.innerHTML = captures.map((c, k) => `<option value="${k}" ${c === chosen ? "selected" : ""}>${c.date} · ${c.sensor} · ${c.res} m${leafOn(c.date) ? " · hoja" : ""}</option>`).join("");
-  $(`capwarn_${date}`).textContent = chosen && chosen.date.startsWith(date) ? "" : `sin imagen de ${date} en Wayback: probá Google Earth o dejá la etiqueta vacía`;
-  const apply = () => {
-    const c = captures[+sel.value];
-    if (!c) return;
+  // Another year's photo is context only: the server rejects its date, so its crosses stay locked
+  const same = captures.filter((c) => c.date.startsWith(date)), other = captures.filter((c) => !c.date.startsWith(date));
+  // on review, show the capture the saved label was made on
+  const chosen = same.find((c) => c.date === row[`imagery_date_${date}`]) || pickCapture(same, date);
+  const option = (c) => `<option value="${captures.indexOf(c)}" ${c === chosen ? "selected" : ""}>${c.date} · ${c.sensor} · ${c.res} m${leafOn(c.date) ? " · hoja" : ""}</option>`;
+  sel.innerHTML = (same.length ? "" : `<option value="">sin foto de ${date}</option>`) + same.map(option).join("")
+    + (other.length ? `<optgroup label="Otros años (solo contexto)">${other.map(option).join("")}</optgroup>` : "");
+  $(`map_${date}`).insertAdjacentHTML("beforeend", `<div class="nophoto" id="nophoto_${date}"></div>`);
+  const apply = async () => {
+    $(`capname_${date}`).textContent = sel.selectedOptions[0]?.text || "";
+    const picked = sel.value, c = captures[picked === "" ? -1 : +picked], context = c && !c.date.startsWith(date);
+    map.locked = !c || context;
+    document.querySelector(`[data-all="${date}"]`).hidden = map.locked;
+    $(`capwarn_${date}`).textContent = context ? "solo contexto, no se etiqueta con esta foto" : "";
+    $(`nophoto_${date}`).textContent = c ? "" : `Esri no tiene foto de ${date} para este punto.`;
     if (map.layer) map.removeLayer(map.layer);
-    map.layer = L.tileLayer(c.release.url.replace("{level}", "{z}").replace("{row}", "{y}").replace("{col}", "{x}"), { maxZoom: 19, maxNativeZoom: 19 }).addTo(map);
+    map.layer = null;
+    map.getContainer().classList.toggle("empty", !c);
+    setLoading(map, !!c);
+    if (!c) return;
+    if (!context && $(`src_${date}`).value === "esri_wayback" && (!row[`imagery_date_${date}`] || sel.dataset.touched)) $(`date_${date}`).value = c.date;
+    const z = await nativeZoom(c.release, +row.lon, +row.lat);
+    if (sel.value !== picked || !map.getContainer().isConnected) return;
+    if (map.layer) map.removeLayer(map.layer);
+    map.layer = L.tileLayer(c.release.url.replace("{level}", "{z}").replace("{row}", "{y}").replace("{col}", "{x}"), { maxZoom: 19, maxNativeZoom: z })
+      .on("load", () => setLoading(map, false)).addTo(map);
     map.layer.bringToBack();
-    if ($(`src_${date}`).value === "esri_wayback" && (!row[`imagery_date_${date}`] || sel.dataset.touched)) $(`date_${date}`).value = c.date;
   };
   sel.addEventListener("change", () => { sel.dataset.touched = "1"; apply(); });
   apply();
 }
 
+function setupImage(date, map, img, row) {
+  const sel = $(`cap_${date}`);
+  sel.innerHTML = `<option value="color">${img.date} · CBERS-4A color · 8 m fusionado a 2 m</option><option value="pan">${img.date} · CBERS-4A · 2 m</option>`;
+  $(`src_${date}`).value = "cbers4a";
+  if (!row[`imagery_date_${date}`]) $(`date_${date}`).value = img.date;
+  map.locked = false;
+  refreshActions();
+  const apply = () => {
+    $(`capname_${date}`).textContent = sel.selectedOptions[0].text;
+    if (map.layer) map.removeLayer(map.layer);
+    setLoading(map, true);
+    map.layer = L.imageOverlay(`/img/${img[sel.value]}`, img.bounds, { interactive: false })
+      .on("load", () => setLoading(map, false)).addTo(map);
+    map.layer.bringToBack();
+  };
+  sel.addEventListener("change", apply);
+  apply();
+}
+
 function copyFrom(src, dst) {
+  if (maps.find((m) => m.date === dst).locked) return;
   for (const f of ["crown", "patch", "height"]) {
     const v = value(`${f}_${src}`);
     const el = document.querySelector(`input[name="${f}_${dst}"][value="${v}"]`);
@@ -227,6 +354,9 @@ function copyFrom(src, dst) {
   }
   $(`near_${dst}`).checked = $(`near_${src}`).checked;
   $(`strip_${dst}`).checked = $(`strip_${src}`).checked;
+  const [from, to] = [src, dst].map((d) => maps.find((m) => m.date === d).crosses);
+  from.forEach((c, k) => { to[k].on = c.on; to[k].marker.getElement().classList.toggle("on", c.on); });
+  $(`count_${dst}`).textContent = $(`count_${src}`).textContent;
   refreshVerdicts();
 }
 
@@ -234,12 +364,12 @@ function collect() {
   const fields = { uninterpretable_reason: $("reason").value.trim(), notes: $("notes").value.trim() };
   for (const d of data.dates) {
     const v = verdict(d);
-    if (v === null) throw new Error(`${d}: falta completar copa, parche o altura (o marcar "sin etiqueta")`);
+    if (v === null) throw new Error(`${d}: marcar las cruces que coinciden con copa de árbol, o confirmar que no hay ninguna`);
     const crown = value(`crown_${d}`), woody = crown && crown !== "lt10";
     Object.assign(fields, {
       [`label_${d}`]: v, [`crown_${d}`]: v === "" ? "" : crown,
-      [`patch_${d}`]: v !== "" && woody ? value(`patch_${d}`) : "", [`height_${d}`]: v !== "" && woody ? value(`height_${d}`) : "",
-      [`near_threshold_${d}`]: v !== "" && $(`near_${d}`).checked ? "yes" : "", [`narrow_strip_${d}`]: v !== "" && $(`strip_${d}`).checked ? "yes" : "",
+      [`patch_${d}`]: v !== "" && woody ? "plot" : "", [`height_${d}`]: v !== "" && woody ? "indeterminate" : "",
+      [`near_threshold_${d}`]: v !== "" && $(`near_${d}`).checked ? "yes" : "", [`narrow_strip_${d}`]: "",
       [`imagery_source_${d}`]: v === "" ? "" : $(`src_${d}`).value, [`imagery_date_${d}`]: v === "" ? "" : $(`date_${d}`).value.trim(),
     });
     if (v === "" && !fields.uninterpretable_reason) throw new Error(`${d} sin etiqueta: escribí el motivo en "No interpretable"`);
@@ -247,29 +377,111 @@ function collect() {
   return fields;
 }
 
+// An empty label is excluded and counted in the results, never guessed (README, step 4)
+function actions(state) {
+  $("save").hidden = ["nophoto", "error", "summary"].includes(state);
+  $("save").disabled = state !== "photo";
+  $("discard").hidden = state !== "nophoto";
+}
+
+function refreshActions() {
+  const busy = maps.some((m) => m.getContainer().classList.contains("loading"));
+  actions(maps.some((m) => !m.locked) ? (busy ? "loading" : "photo") : "nophoto");
+}
+
+// save and mark-all wait for the photo: crosses marked over the spinner would be blind
+function setLoading(map, on) {
+  map.getContainer().classList.toggle("loading", on);
+  document.querySelector(`[data-all="${map.date}"]`).disabled = on;
+  refreshActions();
+}
+
+function discard() {
+  data.dates.forEach((d) => { $(`skip_${d}`).checked = true; });
+  $("reason").value = data.dates.map((d) => `sin foto de ${d}`).join(", ");
+  save();
+}
+
 async function save() {
   const row = data.rows[idx];
+  const missing = maps.filter((m) => m.locked && m.layer === null);
+  missing.forEach((m) => { $(`skip_${m.date}`).checked = true; });
+  if (missing.length) $("reason").value = missing.map((m) => `sin foto de ${m.date}`).join(", ");
+  const untouched = maps.filter((m) => !m.locked && verdict(m.date) === null);
+  if (untouched.length) {
+    if (!confirm("No se marcó ninguna cruz. ¿Confirmar que ninguna coincide con copa de árbol?")) return;
+    untouched.forEach((m) => crownFromCrosses(m.date));
+  }
   let fields;
   try { fields = collect(); } catch (e) { $("status").innerHTML = `<span class="err">${e.message}</span>`; return; }
-  const res = await fetch("/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ point_id: row.point_id, fields }) });
-  if (!res.ok) { $("status").innerHTML = `<span class="err">${(await res.json()).error}</span>`; return; }
+  // a double click would otherwise save twice and skip the next point
+  $("save").disabled = $("discard").disabled = true;
+  let res;
+  try {
+    res = await fetch("/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ point_id: row.point_id, fields }) });
+  } catch {
+    res = { ok: false, json: async () => ({ error: "no se pudo guardar: el programa de la terminal no responde" }) };
+  }
+  $("save").disabled = $("discard").disabled = false;
+  if (!res.ok) { $("status").innerHTML = `<span class="err">${(await res.json().catch(() => ({}))).error || "error " + res.status}</span>`; return; }
   Object.assign(row, fields);
+  for (const m of maps) store.set(crossKey(row.point_id, m.date), m.crosses.flatMap((c, k) => (c.on ? [k] : [])));
+  if (data.rows.every(done)) return finished();
   show(idx + 1);
 }
 
+function summary(row) {
+  $("pid").textContent = row.point_id;
+  $("status").textContent = "";
+  updateProgress();
+  maps.forEach((m) => m.remove());
+  maps = [];
+  const label = data.dates.map((d) => {
+    const v = row[`label_${d}`], on = store.get(crossKey(row.point_id, d));
+    const what = v === "forest" ? "bosque" : v === "nonforest" ? "no bosque" : `descartado (${row.uninterpretable_reason})`;
+    return `${d}: <b>${what}</b>${v && on ? `, ${on.length} de 25 cruces` : ""}`;
+  }).join(" · ");
+  $("panels").innerHTML = `<div class="panel"><b style="color: var(--accent)">Punto ya etiquetado.</b> ${label}.
+    <button id="review">Cargar la foto para revisar</button></div>`;
+  $("review").onclick = () => show(idx, true);
+  actions("summary");
+}
+
+function finished() {
+  maps.forEach((m) => m.remove());
+  maps = [];
+  $("panels").innerHTML = `<div class="panel"><b>Etiquetado completo: ${data.rows.length} de ${data.rows.length} puntos guardados.</b> Puede cerrar esta pestaña y detener el programa en la terminal (Ctrl+C).</div>`;
+  actions("done");
+  $("save").disabled = true;
+  updateProgress();
+}
+
 function done(row) { return data.dates.every((d) => row[`label_${d}`]) || (row.uninterpretable_reason && data.dates.some((d) => !row[`label_${d}`])); }
-function updateProgress() { $("progress").textContent = `${idx + 1} / ${data.rows.length} · completos: ${data.rows.filter(done).length}`; }
+function updateProgress() { $("progress").textContent = `Punto ${idx + 1} de ${data.rows.length} · ${data.rows.filter(done).length} etiquetados`; }
 
 async function init() {
   data = await (await fetch("/points")).json();
   document.documentElement.style.setProperty("--n", data.dates.length);
   document.title = `Etiquetado · ${data.file}`;
-  await loadReleases();
+  if (!data.images) {
+    try {
+      await loadReleases();
+    } catch {
+      $("status").innerHTML = `<span class="err">No se pudo leer la lista de versiones de Esri. Revisar la conexión y recargar la página.</span>`;
+      return;
+    }
+  }
   $("prev").onclick = () => show(idx - 1);
   $("next").onclick = () => show(idx + 1);
-  $("nextEmpty").onclick = () => { const k = data.rows.findIndex((r, j) => j > idx && !done(r)); show(k >= 0 ? k : data.rows.findIndex((r) => !done(r))); };
+  $("nextEmpty").onclick = () => {
+    const k = data.rows.findIndex((r, j) => j > idx && !done(r)), first = data.rows.findIndex((r) => !done(r));
+    if (k < 0 && first < 0) return finished();
+    show(k >= 0 ? k : first);
+  };
   $("save").onclick = save;
-  show(store.get(`idx:${data.file}`) || 0);
+  $("discard").onclick = discard;
+  if (data.rows.every(done)) finished();
+  else show(0);
 }
 init();
 </script>

@@ -1,0 +1,204 @@
+{
+  "n_points": 340,
+  "primary_definition": "CDM (PD): >= 25% crown, >= 0.5 ha, >= 5 m",
+  "per_date": {
+    "2023": {
+      "cdm": {
+        "n_used": 340,
+        "overall_accuracy": {
+          "estimate": 0.7548951391439718,
+          "ci95_low": 0.681119599335448,
+          "ci95_high": 0.8286706789524956
+        },
+        "overall_accuracy_unweighted": 0.6176470588235294,
+        "users_accuracy": {
+          "forest": {
+            "estimate": 0.7547773349635454,
+            "ci95_low": 0.6807276645162958,
+            "ci95_high": 0.8288270054107949
+          },
+          "nonforest": {
+            "estimate": 0.786071905674624,
+            "ci95_low": 0.5237940610914994,
+            "ci95_high": 1.0483497502577488
+          }
+        },
+        "producers_accuracy": {
+          "forest": {
+            "estimate": 0.9989301725555685,
+            "ci95_low": 0.9973894164322764,
+            "ci95_high": 1.0004709286788607
+          },
+          "nonforest": {
+            "estimate": 0.011967475292289611,
+            "ci95_low": 0.004557504754838327,
+            "ci95_high": 0.019377445829740894
+          }
+        },
+        "error_matrix_area_proportions": {
+          "rows_map_cols_reference": [
+            "forest",
+            "nonforest"
+          ],
+          "matrix": [
+            [
+              0.7519360777317172,
+              0.24429955746794704
+            ],
+            [
+              0.00080530338808137,
+              0.0029590614122544647
+            ]
+          ]
+        },
+        "excluded_uninterpretable": {},
+        "vm0007_gate": {
+          "points_by_map_class": {
+            "forest": 227,
+            "nonforest": 113
+          },
+          "points_by_reference_class": {
+            "forest": 137,
+            "nonforest": 203
+          },
+          "min_points_per_class": 50,
+          "enough_points": true,
+          "overall_accuracy": 0.7548951391439718,
+          "min_overall_accuracy": 0.9,
+          "passed": false
+        },
+        "without_near_threshold": {
+          "n_used": 234,
+          "overall_accuracy": {
+            "estimate": 0.8340179413309438,
+            "ci95_low": 0.7656722193212259,
+            "ci95_high": 0.9023636633406616
+          },
+          "overall_accuracy_unweighted": 0.717948717948718,
+          "users_accuracy": {
+            "forest": {
+              "estimate": 0.8337001443391908,
+              "ci95_low": 0.7651516272460545,
+              "ci95_high": 0.9022486614323272
+            },
+            "nonforest": {
+              "estimate": 0.9389202757144656,
+              "ci95_low": 0.875805438980498,
+              "ci95_high": 1.002035112448433
+            }
+          },
+          "producers_accuracy": {
+            "forest": {
+              "estimate": 0.9997781009513251,
+              "ci95_low": 0.9996016140043006,
+              "ci95_high": 0.9999545878983497
+            },
+            "nonforest": {
+              "estimate": 0.016816516922360355,
+              "ci95_low": 0.0031611553695727306,
+              "ci95_high": 0.030471878475147977
+            }
+          },
+          "error_matrix_area_proportions": {
+            "rows_map_cols_reference": [
+              "forest",
+              "nonforest"
+            ],
+            "matrix": [
+              [
+                0.8311821148097447,
+                0.16579757921268828
+              ],
+              [
+                0.00018447945636773888,
+                0.002835826521199179
+              ]
+            ]
+          }
+        }
+      },
+      "frel_secondary": {
+        "n_used": 340,
+        "overall_accuracy": {
+          "estimate": 0.9749704249823629,
+          "ci95_low": 0.9524320470990667,
+          "ci95_high": 0.997508802865659
+        },
+        "overall_accuracy_unweighted": 0.6588235294117647,
+        "users_accuracy": {
+          "forest": {
+            "estimate": 0.9777345571188295,
+            "ci95_low": 0.9551649979001761,
+            "ci95_high": 1.000304116337483
+          },
+          "nonforest": {
+            "estimate": 0.2434454318406227,
+            "ci95_low": 0.10642008579618278,
+            "ci95_high": 0.3804707778850626
+          }
+        },
+        "producers_accuracy": {
+          "forest": {
+            "estimate": 0.9970847152352694,
+            "ci95_low": 0.9950837175182755,
+            "ci95_high": 0.9990857129522633
+          },
+          "nonforest": {
+            "estimate": 0.039675107247927936,
+            "ci95_low": 0.0001219569136291232,
+            "ci95_high": 0.07922825758222675
+          }
+        },
+        "error_matrix_area_proportions": {
+          "rows_map_cols_reference": [
+            "forest",
+            "nonforest"
+          ],
+          "matrix": [
+            [
+              0.9740540075679394,
+              0.022181627631724706
+            ],
+            [
+              0.002847947385912438,
+              0.0009164174144233965
+            ]
+          ]
+        }
+      },
+      "imagery_source": {
+        "cbers_share_by_stratum": {
+          "buffer": 0.8666666666666667,
+          "discarded_change": 0.8,
+          "gain": 0.925,
+          "loss": 0.0,
+          "stable_forest": 0.7,
+          "stable_nonforest": 1.0
+        },
+        "agreement_by_source": {
+          "cbers4a": {
+            "n": 239,
+            "agree": 141,
+            "share": 0.5899581589958159
+          },
+          "esri_wayback": {
+            "n": 101,
+            "agree": 69,
+            "share": 0.6831683168316832
+          }
+        },
+        "pilot_cbers_esri_disagreement": 0.16666666666666663
+      }
+    }
+  },
+  "dates_labeled": [
+    "2023"
+  ],
+  "map_forest_on_sparse_woody": {
+    "n_map_forest_points": 227,
+    "n_sparse_woody": 73,
+    "share": 0.32158590308370044
+  },
+  "change_areas": null,
+  "gate_passed_both_dates": null
+}

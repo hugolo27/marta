@@ -1,0 +1,63 @@
+{
+  "n_points": 30,
+  "n_both_labeled": 30,
+  "agree": 25,
+  "bar": 27,
+  "passed": false,
+  "agreement": 0.8333333333333334,
+  "wilson_95": [
+    0.6643529481431982,
+    0.9266356575964831
+  ],
+  "label_matrix_cbers_x_esri": {
+    "forest|forest": 18,
+    "nonforest|nonforest": 7,
+    "nonforest|forest": 3,
+    "forest|nonforest": 2
+  },
+  "crown_matrix_cbers_x_esri": {
+    "ge25|ge25": 18,
+    "10to25|10to25": 2,
+    "10to25|ge25": 3,
+    "lt10|lt10": 4,
+    "lt10|10to25": 1,
+    "ge25|10to25": 2
+  },
+  "disagreements": [
+    {
+      "point_id": "BAH032",
+      "crown_cbers": "10to25",
+      "crown_esri": "ge25",
+      "near_cbers": true,
+      "near_esri": false
+    },
+    {
+      "point_id": "P058",
+      "crown_cbers": "10to25",
+      "crown_esri": "ge25",
+      "near_cbers": true,
+      "near_esri": false
+    },
+    {
+      "point_id": "P125",
+      "crown_cbers": "ge25",
+      "crown_esri": "10to25",
+      "near_cbers": false,
+      "near_esri": false
+    },
+    {
+      "point_id": "P253",
+      "crown_cbers": "10to25",
+      "crown_esri": "ge25",
+      "near_cbers": false,
+      "near_esri": true
+    },
+    {
+      "point_id": "P258",
+      "crown_cbers": "ge25",
+      "crown_esri": "10to25",
+      "near_cbers": false,
+      "near_esri": false
+    }
+  ]
+}

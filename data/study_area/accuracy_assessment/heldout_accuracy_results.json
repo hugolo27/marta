@@ -1,0 +1,248 @@
+{
+  "filadelfia": {
+    "n_points": 100,
+    "n_used": 100,
+    "n_uninterpretable": 0,
+    "n_unclassified_by_map": 0,
+    "overall_accuracy": {
+      "estimate": 0.7714820194409231,
+      "ci95_low": 0.6890986252373189,
+      "ci95_high": 0.8538654136445273
+    },
+    "users_accuracy": {
+      "forest": {
+        "estimate": 1.0,
+        "ci95_low": 0.9999999936509548,
+        "ci95_high": 1.0000000063490453
+      },
+      "nonforest": {
+        "estimate": 0.7332688106959833,
+        "ci95_low": 0.6412704352237186,
+        "ci95_high": 0.8252671861682479
+      }
+    },
+    "producers_accuracy": {
+      "forest": {
+        "estimate": 0.3853455554142694,
+        "ci95_low": 0.2549245738334419,
+        "ci95_high": 0.5157665369950969
+      },
+      "nonforest": {
+        "estimate": 1.0,
+        "ci95_low": 0.9999999979812785,
+        "ci95_high": 1.0000000020187214
+      }
+    },
+    "meets_90": false,
+    "vm0007_gate": {
+      "points_by_map_class": {
+        "forest": 23,
+        "nonforest": 77
+      },
+      "points_by_reference_class": {
+        "forest": 50,
+        "nonforest": 50
+      },
+      "min_points_per_class": 50,
+      "enough_points": false,
+      "overall_accuracy": 0.7714820194409231,
+      "min_overall_accuracy": 0.9,
+      "passed": false
+    },
+    "frel_secondary": {
+      "overall_accuracy": {
+        "estimate": 0.6590242047938182,
+        "ci95_low": 0.563896619092378,
+        "ci95_high": 0.7541517904952584
+      },
+      "users_accuracy": {
+        "forest": {
+          "estimate": 1.0,
+          "ci95_low": 0.9999999936509548,
+          "ci95_high": 1.0000000063490453
+        },
+        "nonforest": {
+          "estimate": 0.6020055876709649,
+          "ci95_low": 0.49825672876743243,
+          "ci95_high": 0.7057544465744974
+        }
+      },
+      "producers_accuracy": {
+        "forest": {
+          "estimate": 0.2958546838310964,
+          "ci95_low": 0.192879248111124,
+          "ci95_high": 0.39883011955106884
+        },
+        "nonforest": {
+          "estimate": 1.0,
+          "ci95_low": 0.9999999961009516,
+          "ci95_high": 1.0000000038990484
+        }
+      }
+    }
+  },
+  "bahia_negra": {
+    "n_points": 100,
+    "n_used": 100,
+    "n_uninterpretable": 0,
+    "n_unclassified_by_map": 0,
+    "overall_accuracy": {
+      "estimate": 0.6012834803634751,
+      "ci95_low": 0.5126319589548282,
+      "ci95_high": 0.6899350017721221
+    },
+    "users_accuracy": {
+      "forest": {
+        "estimate": 0.6012834803634751,
+        "ci95_low": 0.5126319589548282,
+        "ci95_high": 0.6899350017721221
+      },
+      "nonforest": {
+        "estimate": NaN,
+        "ci95_low": NaN,
+        "ci95_high": NaN
+      }
+    },
+    "producers_accuracy": {
+      "forest": {
+        "estimate": 1.0,
+        "ci95_low": 0.9999999990223226,
+        "ci95_high": 1.0000000009776773
+      },
+      "nonforest": {
+        "estimate": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0
+      }
+    },
+    "meets_90": false,
+    "vm0007_gate": {
+      "points_by_map_class": {
+        "forest": 100,
+        "nonforest": 0
+      },
+      "points_by_reference_class": {
+        "forest": 65,
+        "nonforest": 35
+      },
+      "min_points_per_class": 50,
+      "enough_points": false,
+      "overall_accuracy": 0.6012834803634751,
+      "min_overall_accuracy": 0.9,
+      "passed": false
+    },
+    "frel_secondary": {
+      "overall_accuracy": {
+        "estimate": 0.72102678429078,
+        "ci95_low": 0.6351047257351184,
+        "ci95_high": 0.8069488428464416
+      },
+      "users_accuracy": {
+        "forest": {
+          "estimate": 0.72102678429078,
+          "ci95_low": 0.6351047257351184,
+          "ci95_high": 0.8069488428464416
+        },
+        "nonforest": {
+          "estimate": NaN,
+          "ci95_low": NaN,
+          "ci95_high": NaN
+        }
+      },
+      "producers_accuracy": {
+        "forest": {
+          "estimate": 1.0,
+          "ci95_low": 0.9999999975800576,
+          "ci95_high": 1.0000000024199425
+        },
+        "nonforest": {
+          "estimate": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0
+        }
+      }
+    }
+  },
+  "pozo_colorado": {
+    "n_points": 100,
+    "n_used": 100,
+    "n_uninterpretable": 0,
+    "n_unclassified_by_map": 0,
+    "overall_accuracy": {
+      "estimate": 0.5188058195283162,
+      "ci95_low": 0.4201176902490881,
+      "ci95_high": 0.6174939488075443
+    },
+    "users_accuracy": {
+      "forest": {
+        "estimate": 0.49500485805081673,
+        "ci95_low": 0.3948507199967901,
+        "ci95_high": 0.5951589961048434
+      },
+      "nonforest": {
+        "estimate": 1.0,
+        "ci95_low": 1.0,
+        "ci95_high": 1.0
+      }
+    },
+    "producers_accuracy": {
+      "forest": {
+        "estimate": 1.0,
+        "ci95_low": 0.9999999970956291,
+        "ci95_high": 1.0000000029043707
+      },
+      "nonforest": {
+        "estimate": 0.0892084376527351,
+        "ci95_low": 0.02613495251506462,
+        "ci95_high": 0.1522819227904056
+      }
+    },
+    "meets_90": false,
+    "vm0007_gate": {
+      "points_by_map_class": {
+        "forest": 93,
+        "nonforest": 7
+      },
+      "points_by_reference_class": {
+        "forest": 39,
+        "nonforest": 61
+      },
+      "min_points_per_class": 50,
+      "enough_points": false,
+      "overall_accuracy": 0.5188058195283162,
+      "min_overall_accuracy": 0.9,
+      "passed": false
+    },
+    "frel_secondary": {
+      "overall_accuracy": {
+        "estimate": 0.7122718395807255,
+        "ci95_low": 0.6267556693861649,
+        "ci95_high": 0.7977880097752861
+      },
+      "users_accuracy": {
+        "forest": {
+          "estimate": 0.7121722287453929,
+          "ci95_low": 0.624004668894105,
+          "ci95_high": 0.8003397885966808
+        },
+        "nonforest": {
+          "estimate": 0.7142857142857143,
+          "ci95_low": 0.3762316311961138,
+          "ci95_high": 1.0523397973753148
+        }
+      },
+      "producers_accuracy": {
+        "forest": {
+          "estimate": 0.9805424806934737,
+          "ci95_low": 0.9540487579601569,
+          "ci95_high": 1.0070362034267906
+        },
+        "nonforest": {
+          "estimate": 0.10932795534096926,
+          "ci95_low": 0.017405790206526356,
+          "ci95_high": 0.20125012047541216
+        }
+      }
+    }
+  }
+}

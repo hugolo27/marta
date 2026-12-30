@@ -21,19 +21,25 @@ VM0007 requires of the case-study project's own monitoring.
 Opening a "No" file before labeling is finished breaks the blindness the whole assessment relies
 on. If it happens, note it here; don't hide it.
 
-## Imagery coverage (task 1.2, to fill in)
+## Imagery coverage (task 1.2)
 
-Check in Google Earth Pro (clock icon / time slider) and in Esri World Imagery Wayback whether
-there is imagery from the same year for each area. Planet NICFI: the project's service account has
-no access and the program's contract with Planet ended in 2025, so it is not relied on (checked
-2026-09-24).
+Checked point by point 2026-12-02 to 2026-12-06 in Esri World Imagery Wayback, Google Earth Pro
+(time slider) and the INPE STAC for CBERS-4A WPM (2 m, collection `CB4A-WPM-L4-DN-1`). Planet NICFI:
+the project's service account has no access and the program's contract with Planet ended in 2025,
+so it is not relied on (checked 2026-09-24). Planet education and research access was requested,
+no answer yet. Counts are the points labeled on each source; each point uses Esri where it has a
+2023 capture, CBERS-4A otherwise.
 
 | Area | 2019 (source, dates) | 2023 (source, dates) | Notes |
 |---|---|---|---|
-| AOI (Corazón Verde) | | | |
-| Filadelfia | n/a | | 2023 only |
-| Bahía Negra | n/a | | 2023 only |
-| Pozo Colorado | n/a | | 2023 only |
+| AOI (Corazón Verde) | none found | Esri 101 (2023-09-23), CBERS-4A 239 (2023-08-06) | Esri 2019 at 0/340 points; Google Earth Pro none at 5 spread points (earliest March 2020). 2019 source decided in task 4.8 |
+| Filadelfia | n/a | Esri 51 (2023-05-23 to 2023-12-18), CBERS-4A 49 (2023-08-27) | 2023 only |
+| Bahía Negra | n/a | Esri 81 (2023-03-29 to 2023-04-09), CBERS-4A 19 (2023-08-06) | 2023 only |
+| Pozo Colorado | n/a | Esri 69 (2023-08-16 to 2023-12-01), CBERS-4A 31 (2023-08-06) | 2023 only |
+
+A recount on 2026-12-06 over Wayback releases through June 2025 found an Esri 2023 capture at 166
+AOI and 136 held-out points (same total of 302); labels were already assigned with the earlier
+split above. CBERS-4A covers every point for 2023. Google Earth Pro is not used as a source.
 
 ## Labeling protocol
 
