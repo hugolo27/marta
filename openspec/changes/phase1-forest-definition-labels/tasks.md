@@ -14,8 +14,8 @@
 
 ## 3. Retraining
 
-- [ ] 3.1 Adapt `36`, `38` and `09` to four classes. Verified by overfitting 8 tiles and one fit of the Random Forest on a small sample
-- [ ] 3.2 Update `notebooks/molab_selection.py` for the fixed configurations and five seeds, with one test run first. Verified by the test run resuming after a stop
+- [x] 3.1 Adapt `36`, `38` and `09` to four classes. Verified by overfitting 8 tiles and one fit of the Random Forest on a small sample: done 2026-12-30, in `dataset_loader.use_corrected_labels`, `36` and the new `44_retrain_corrected.py` (`38` and `09` stay as they are). Dice above 0.999 in the four classes on 8 tiles; the three-class checkpoint still loads
+- [ ] 3.2 New `notebooks/molab_retrain.py` for the fixed configurations and five seeds, with one test run first. Verified by the test run resuming after a stop
 - [ ] 3.3 Train U-Net and Random Forest and apply the comparison rule. Verified by five runs per model in the results JSON and the decision recorded
 - [ ] 3.4 Score the test split and the held-out regions against the corrected labels. Verified by the report stating the earlier read of the test split
 

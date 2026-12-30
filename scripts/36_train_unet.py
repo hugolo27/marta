@@ -4,7 +4,7 @@ depth (downsample until the map would drop below 4 px), filters (32, doubled per
 upsampling) and loss (cross-entropy + Dice) (Isensee et al., 2021), no dropout, rotations and flips.
 
 The 10 m class probabilities are averaged over each 3x3 block, so loss and metrics are computed at
-30 m, the resolution of the MapBiomas labels. Label cells outside the three classes
+30 m, the resolution of the MapBiomas labels. Label cells outside the classes
 (dataset_loader.IGNORE) count in neither. Input is normalized per channel inside the model with
 train-split statistics stored in the checkpoint, as in phase1-dataset-v2.
 
@@ -24,7 +24,6 @@ from torch.utils.data import DataLoader
 import classifier_report
 import dataset_loader as dl
 
-N_CLASSES = 3
 BASE_FILTERS = 32
 MAX_FILTERS = 512
 MIN_MAP_PX = 4
@@ -49,9 +48,10 @@ def conv_block(c_in, c_out, stride=1):
 
 
 class UNet(nn.Module):
-    def __init__(self, tile_px=96, in_channels=26):
+    def __init__(self, tile_px=96, in_channels=26, n_classes=None):
         super().__init__()
         self.tile_px = tile_px
+        self.n_classes = n_classes or len(dl.CLASS_NAMES)
         self.register_buffer("mean", torch.zeros(in_channels))
         self.register_buffer("std", torch.ones(in_channels))
         widths = [min(BASE_FILTERS * 2 ** i, MAX_FILTERS) for i in range(n_levels(tile_px) + 1)]
@@ -59,10 +59,10 @@ class UNet(nn.Module):
                                   [conv_block(widths[i - 1], widths[i], stride=2) for i in range(1, len(widths))])
         self.up = nn.ModuleList([nn.ConvTranspose2d(widths[i], widths[i - 1], 2, stride=2) for i in range(len(widths) - 1, 0, -1)])
         self.merge = nn.ModuleList([conv_block(2 * widths[i - 1], widths[i - 1]) for i in range(len(widths) - 1, 0, -1)])
-        self.head = nn.Conv2d(widths[0], N_CLASSES, 1)
+        self.head = nn.Conv2d(widths[0], self.n_classes, 1)
 
     def forward(self, x):
-        """Class logits at 10 m, (B, 3, H, W)."""
+        """Class logits at 10 m, (B, classes, H, W)."""
         x = (x - self.mean[:, None, None]) / self.std[:, None, None]
         skips = []
         for block in self.down:
@@ -83,7 +83,7 @@ def loss_fn(p30, labels):
     Dice can only reach 1 by predicting it nowhere, and cross-entropy already penalizes it there."""
     keep = labels != dl.IGNORE
     ce = F.nll_loss(p30.clamp_min(1e-8).log(), labels, ignore_index=dl.IGNORE)
-    onehot = F.one_hot(labels.clamp_min(0), N_CLASSES).permute(0, 3, 1, 2) * keep[:, None]
+    onehot = F.one_hot(labels.clamp_min(0), p30.shape[1]).permute(0, 3, 1, 2) * keep[:, None]
     p = p30 * keep[:, None]
     dice = (2 * (p * onehot).sum((0, 2, 3)) + 1e-5) / (p.sum((0, 2, 3)) + onehot.sum((0, 2, 3)) + 1e-5)
     present = onehot.sum((0, 2, 3)) > 0
@@ -115,7 +115,7 @@ def predict_counts(model, rows, device, batch_size=16):
 
 
 def predict_full(model, images, device):
-    """30 m probabilities over whole 192 px tiles, (N, 3, 64, 64), by windows of the model's tile size
+    """30 m probabilities over whole 192 px tiles, (N, classes, 64, 64), by windows of the model's tile size
     with half-window overlap, averaged (as nnU-Net does). Every window edge stays on the 30 m grid.
     Scoring every configuration on the whole tile puts all of them, and RF, on the same cells."""
     size, step = model.tile_px, model.tile_px // 2
@@ -125,7 +125,7 @@ def predict_full(model, images, device):
     windows = torch.stack([images[:, :, r:r + size, c:c + size] for r, c in spots], dim=1).flatten(0, 1)
     with torch.no_grad():
         probs = probs_30m(model(windows.to(device))).cpu().unflatten(0, (len(images), len(spots)))
-    total = torch.zeros(len(images), N_CLASSES, full // 3, full // 3)
+    total = torch.zeros(len(images), model.n_classes, full // 3, full // 3)
     weight = torch.zeros(full // 3, full // 3)
     for i, (r, c) in enumerate(spots):
         total[:, :, r // 3:(r + size) // 3, c // 3:(c + size) // 3] += probs[:, i]
@@ -208,7 +208,7 @@ def save_checkpoint(model, seed, path=CHECKPOINT_PATH):
 def load_checkpoint(path=CHECKPOINT_PATH, device=None):
     device = device or device_name()
     checkpoint = torch.load(path, map_location=device)
-    model = UNet(checkpoint["tile_px"]).to(device)
+    model = UNet(checkpoint["tile_px"], n_classes=checkpoint["state_dict"]["head.weight"].shape[0]).to(device)
     model.load_state_dict(checkpoint["state_dict"])
     model.eval()
     return model, device

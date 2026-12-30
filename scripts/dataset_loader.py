@@ -96,9 +96,22 @@ TILE_NDVI_SCALE = 10000
 TILE_NDVI_CHANNELS = [12, 25]
 IGNORE = -1
 TILE_M = 192 * 10
+# Corrected labels (phase1-forest-definition-labels), one npz per tile, with 4 = monte ralo
+CORRECTED_LABELS_DIR = REPO_ROOT / "data" / "study_area" / "label_correction" / "labels"
+_labels = {"dir": None}
 AUTOCORRELATION_PATH = REPO_ROOT / "data" / "study_area" / "spatial_autocorrelation" / "results.json"
 AOI_PATH = REPO_ROOT / "data" / "study_area" / "aoi.geojson"
 DEV_AREA_PATH = REPO_ROOT / "data" / "study_area" / "change_hardening" / "dev_area.geojson"
+
+
+def use_corrected_labels():
+    """Four classes from here on in this process: the tiles serve the corrected labels, and every
+    count and report has monte ralo. CLASS_NAMES is changed in place, since other modules import it."""
+    if _labels["dir"] is None:
+        CLASS_TO_ID["monte_ralo"] = len(CLASS_NAMES)
+        CLASS_NAMES.append("monte_ralo")
+        _labels["dir"] = CORRECTED_LABELS_DIR
+        _load_full_tile.cache_clear()
 
 
 @lru_cache(maxsize=None)
@@ -171,7 +184,8 @@ def _load_full_tile(path):
     """Cached once per file, whatever crop sizes are asked for, because every epoch re-reads the
     same files."""
     data = np.load(REPO_ROOT / path)
-    image, label = data["image"], data["label"].astype(np.int64) - 1
+    label = data["label"] if _labels["dir"] is None else np.load(_labels["dir"] / Path(path).name)["label"]
+    image, label = data["image"], label.astype(np.int64) - 1
     image.flags.writeable = False
     label.flags.writeable = False
     return image, label
