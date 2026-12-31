@@ -78,7 +78,7 @@ def assess_aoi(codes):
 
 def assess_region(name, codes):
     design = {r["point_id"]: r for r in aoi_acc.read_csv(OUT_DIR / f"heldout_{name}_sample_design.csv")}
-    labels = {r["point_id"]: r for r in aoi_acc.read_csv(OUT_DIR / f"heldout_{name}_sample.csv")}
+    labels = heldout_acc.load_labels(name)
     refs = {pid: rl.parse(labels[pid], "2023") for pid in design}
     mapped = {pid: to_forest(codes[pid]["2023"]) for pid in design}
     used = [pid for pid in design if refs[pid] and mapped[pid]]

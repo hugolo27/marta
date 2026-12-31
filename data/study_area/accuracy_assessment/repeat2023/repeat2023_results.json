@@ -1,0 +1,187 @@
+{
+  "all": {
+    "n": 128,
+    "agree": 115,
+    "share": 0.8984375,
+    "wilson_95": [
+      0.8339737340702361,
+      0.9396819254484591
+    ],
+    "frel_share": 0.8203125,
+    "crown_share": 0.71875,
+    "label_first_x_repeat": {
+      "forest|nonforest": 12,
+      "forest|forest": 39,
+      "nonforest|nonforest": 76,
+      "nonforest|forest": 1
+    },
+    "crown_first_x_repeat": {
+      "ge25|10to25": 12,
+      "ge25|ge25": 39,
+      "lt10|lt10": 31,
+      "lt10|10to25": 3,
+      "10to25|10to25": 22,
+      "10to25|lt10": 20,
+      "10to25|ge25": 1
+    }
+  },
+  "esri": {
+    "n": 63,
+    "agree": 60,
+    "share": 0.9523809523809523,
+    "wilson_95": [
+      0.8690882244316417,
+      0.9836741271577875
+    ],
+    "frel_share": 0.8571428571428571,
+    "crown_share": 0.8095238095238095,
+    "label_first_x_repeat": {
+      "forest|nonforest": 2,
+      "forest|forest": 26,
+      "nonforest|nonforest": 34,
+      "nonforest|forest": 1
+    },
+    "crown_first_x_repeat": {
+      "ge25|10to25": 2,
+      "ge25|ge25": 26,
+      "lt10|lt10": 14,
+      "lt10|10to25": 3,
+      "10to25|10to25": 11,
+      "10to25|lt10": 6,
+      "10to25|ge25": 1
+    }
+  },
+  "cbers": {
+    "n": 65,
+    "agree": 55,
+    "share": 0.8461538461538461,
+    "wilson_95": [
+      0.7394445429998054,
+      0.9142299793820102
+    ],
+    "frel_share": 0.7846153846153846,
+    "crown_share": 0.6307692307692307,
+    "label_first_x_repeat": {
+      "forest|nonforest": 10,
+      "forest|forest": 13,
+      "nonforest|nonforest": 42
+    },
+    "crown_first_x_repeat": {
+      "ge25|10to25": 10,
+      "ge25|ge25": 13,
+      "lt10|lt10": 17,
+      "10to25|10to25": 11,
+      "10to25|lt10": 14
+    }
+  },
+  "aoi": {
+    "n": 68,
+    "agree": 57,
+    "share": 0.8382352941176471,
+    "wilson_95": [
+      0.7330975154420465,
+      0.9072000280425085
+    ],
+    "frel_share": 0.7941176470588235,
+    "crown_share": 0.6323529411764706,
+    "label_first_x_repeat": {
+      "forest|nonforest": 11,
+      "forest|forest": 11,
+      "nonforest|nonforest": 46
+    },
+    "crown_first_x_repeat": {
+      "ge25|10to25": 11,
+      "ge25|ge25": 11,
+      "10to25|10to25": 18,
+      "10to25|lt10": 14,
+      "lt10|lt10": 14
+    }
+  },
+  "heldout_filadelfia": {
+    "n": 20,
+    "agree": 20,
+    "share": 1.0,
+    "wilson_95": [
+      0.8388698745050667,
+      1.0
+    ],
+    "frel_share": 0.95,
+    "crown_share": 0.95,
+    "label_first_x_repeat": {
+      "nonforest|nonforest": 9,
+      "forest|forest": 11
+    },
+    "crown_first_x_repeat": {
+      "lt10|lt10": 7,
+      "lt10|10to25": 1,
+      "ge25|ge25": 11,
+      "10to25|10to25": 1
+    }
+  },
+  "heldout_bahia_negra": {
+    "n": 20,
+    "agree": 20,
+    "share": 1.0,
+    "wilson_95": [
+      0.8388698745050667,
+      1.0
+    ],
+    "frel_share": 0.8,
+    "crown_share": 0.8,
+    "label_first_x_repeat": {
+      "forest|forest": 12,
+      "nonforest|nonforest": 8
+    },
+    "crown_first_x_repeat": {
+      "ge25|ge25": 12,
+      "lt10|lt10": 4,
+      "10to25|lt10": 3,
+      "lt10|10to25": 1
+    }
+  },
+  "heldout_pozo_colorado": {
+    "n": 20,
+    "agree": 18,
+    "share": 0.9,
+    "wilson_95": [
+      0.6989617935882066,
+      0.9721341060158468
+    ],
+    "frel_share": 0.8,
+    "crown_share": 0.7,
+    "label_first_x_repeat": {
+      "forest|forest": 5,
+      "nonforest|nonforest": 13,
+      "nonforest|forest": 1,
+      "forest|nonforest": 1
+    },
+    "crown_first_x_repeat": {
+      "ge25|ge25": 5,
+      "lt10|lt10": 6,
+      "10to25|lt10": 3,
+      "10to25|ge25": 1,
+      "lt10|10to25": 1,
+      "10to25|10to25": 3,
+      "ge25|10to25": 1
+    }
+  },
+  "adjudication": {
+    "n": 36,
+    "third_reading_sides_with": {
+      "repeat": 22,
+      "first": 13,
+      "neither": 1
+    },
+    "labels_changed_from_first": [
+      "BAH064",
+      "P139",
+      "P153",
+      "P160",
+      "P224",
+      "P270",
+      "P274",
+      "P281",
+      "POZ065"
+    ]
+  }
+}

@@ -6,17 +6,16 @@ from sklearn.metrics import classification_report, confusion_matrix, jaccard_sco
 
 from dataset_loader import CLASS_NAMES, IGNORE
 
-LABELS = list(range(len(CLASS_NAMES)))
-
 
 def evaluate_predictions(y_true, y_pred):
     # Explicit labels=, not inferred from unique(y_true, y_pred): a class entirely absent from a
     # given split (e.g. a small held-out sample) would otherwise shrink the report/matrix/IoU
     # instead of reporting 0 support for it, misaligning them against CLASS_NAMES's fixed order
     # and crashing classification_report's target_names length check (code review 2026-09-11).
-    report = classification_report(y_true, y_pred, labels=LABELS, target_names=CLASS_NAMES, output_dict=True, zero_division=0)
-    cm = confusion_matrix(y_true, y_pred, labels=LABELS)
-    iou = jaccard_score(y_true, y_pred, labels=LABELS, average=None, zero_division=0)
+    labels = list(range(len(CLASS_NAMES)))
+    report = classification_report(y_true, y_pred, labels=labels, target_names=CLASS_NAMES, output_dict=True, zero_division=0)
+    cm = confusion_matrix(y_true, y_pred, labels=labels)
+    iou = jaccard_score(y_true, y_pred, labels=labels, average=None, zero_division=0)
     return {"report": report, "confusion_matrix": cm, "iou_per_class": iou}
 
 
@@ -34,6 +33,18 @@ def dice_counts(pred, labels):
     keep = labels != IGNORE
     pred, labels = pred[keep], labels[keep]
     return np.array([[np.sum((pred == c) & (labels == c)), np.sum(pred == c), np.sum(labels == c)] for c in range(len(CLASS_NAMES))])
+
+
+def confusion(pred, labels):
+    """Confusion matrix (rows = labels, columns = predictions) over the non-ignored cells."""
+    keep = labels != IGNORE
+    n = len(CLASS_NAMES)
+    return np.bincount(labels[keep] * n + pred[keep], minlength=n * n).reshape(n, n)
+
+
+def counts_from_confusion(cm):
+    """The dice_counts of a confusion matrix."""
+    return np.stack([np.diag(cm), cm.sum(axis=0), cm.sum(axis=1)], axis=1)
 
 
 def dice_from_counts(counts):

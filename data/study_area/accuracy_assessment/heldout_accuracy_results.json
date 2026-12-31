@@ -87,15 +87,15 @@
     "n_uninterpretable": 0,
     "n_unclassified_by_map": 0,
     "overall_accuracy": {
-      "estimate": 0.6012834803634751,
-      "ci95_low": 0.5126319589548282,
-      "ci95_high": 0.6899350017721221
+      "estimate": 0.609334819578014,
+      "ci95_low": 0.5218663630500043,
+      "ci95_high": 0.6968032761060238
     },
     "users_accuracy": {
       "forest": {
-        "estimate": 0.6012834803634751,
-        "ci95_low": 0.5126319589548282,
-        "ci95_high": 0.6899350017721221
+        "estimate": 0.609334819578014,
+        "ci95_low": 0.5218663630500043,
+        "ci95_high": 0.6968032761060238
       },
       "nonforest": {
         "estimate": NaN,
@@ -106,8 +106,8 @@
     "producers_accuracy": {
       "forest": {
         "estimate": 1.0,
-        "ci95_low": 0.9999999990223226,
-        "ci95_high": 1.0000000009776773
+        "ci95_low": 1.0,
+        "ci95_high": 1.0
       },
       "nonforest": {
         "estimate": 0.0,
@@ -122,26 +122,26 @@
         "nonforest": 0
       },
       "points_by_reference_class": {
-        "forest": 65,
-        "nonforest": 35
+        "forest": 66,
+        "nonforest": 34
       },
       "min_points_per_class": 50,
       "enough_points": false,
-      "overall_accuracy": 0.6012834803634751,
+      "overall_accuracy": 0.609334819578014,
       "min_overall_accuracy": 0.9,
       "passed": false
     },
     "frel_secondary": {
       "overall_accuracy": {
-        "estimate": 0.72102678429078,
-        "ci95_low": 0.6351047257351184,
-        "ci95_high": 0.8069488428464416
+        "estimate": 0.697129462719858,
+        "ci95_low": 0.6106879096920272,
+        "ci95_high": 0.7835710157476887
       },
       "users_accuracy": {
         "forest": {
-          "estimate": 0.72102678429078,
-          "ci95_low": 0.6351047257351184,
-          "ci95_high": 0.8069488428464416
+          "estimate": 0.697129462719858,
+          "ci95_low": 0.6106879096920272,
+          "ci95_high": 0.7835710157476887
         },
         "nonforest": {
           "estimate": NaN,
@@ -152,8 +152,8 @@
       "producers_accuracy": {
         "forest": {
           "estimate": 1.0,
-          "ci95_low": 0.9999999975800576,
-          "ci95_high": 1.0000000024199425
+          "ci95_low": 1.0,
+          "ci95_high": 1.0
         },
         "nonforest": {
           "estimate": 0.0,
@@ -169,15 +169,15 @@
     "n_uninterpretable": 0,
     "n_unclassified_by_map": 0,
     "overall_accuracy": {
-      "estimate": 0.5188058195283162,
-      "ci95_low": 0.4201176902490881,
-      "ci95_high": 0.6174939488075443
+      "estimate": 0.5055388295545208,
+      "ci95_low": 0.4059459985714664,
+      "ci95_high": 0.6051316605375752
     },
     "users_accuracy": {
       "forest": {
-        "estimate": 0.49500485805081673,
-        "ci95_low": 0.3948507199967901,
-        "ci95_high": 0.5951589961048434
+        "estimate": 0.48108165249897933,
+        "ci95_low": 0.3799987659400555,
+        "ci95_high": 0.5821645390579032
       },
       "nonforest": {
         "estimate": 1.0,
@@ -188,13 +188,13 @@
     "producers_accuracy": {
       "forest": {
         "estimate": 1.0,
-        "ci95_low": 0.9999999970956291,
-        "ci95_high": 1.0000000029043707
+        "ci95_low": 1.0,
+        "ci95_high": 1.0
       },
       "nonforest": {
-        "estimate": 0.0892084376527351,
-        "ci95_low": 0.02613495251506462,
-        "ci95_high": 0.1522819227904056
+        "estimate": 0.08702316364189913,
+        "ci95_low": 0.02553224805376427,
+        "ci95_high": 0.14851407923003399
       }
     },
     "meets_90": false,
@@ -204,26 +204,26 @@
         "nonforest": 7
       },
       "points_by_reference_class": {
-        "forest": 39,
-        "nonforest": 61
+        "forest": 38,
+        "nonforest": 62
       },
       "min_points_per_class": 50,
       "enough_points": false,
-      "overall_accuracy": 0.5188058195283162,
+      "overall_accuracy": 0.5055388295545208,
       "min_overall_accuracy": 0.9,
       "passed": false
     },
     "frel_secondary": {
       "overall_accuracy": {
-        "estimate": 0.7122718395807255,
-        "ci95_low": 0.6267556693861649,
-        "ci95_high": 0.7977880097752861
+        "estimate": 0.7188058195283162,
+        "ci95_low": 0.636016332573497,
+        "ci95_high": 0.8015953064831355
       },
       "users_accuracy": {
         "forest": {
-          "estimate": 0.7121722287453929,
-          "ci95_low": 0.624004668894105,
-          "ci95_high": 0.8003397885966808
+          "estimate": 0.7190293942412271,
+          "ci95_low": 0.633751091812252,
+          "ci95_high": 0.8043076966702023
         },
         "nonforest": {
           "estimate": 0.7142857142857143,
@@ -233,14 +233,14 @@
       },
       "producers_accuracy": {
         "forest": {
-          "estimate": 0.9805424806934737,
-          "ci95_low": 0.9540487579601569,
-          "ci95_high": 1.0070362034267906
+          "estimate": 0.9807244643828661,
+          "ci95_low": 0.9544953761779931,
+          "ci95_high": 1.006953552587739
         },
         "nonforest": {
-          "estimate": 0.10932795534096926,
-          "ci95_low": 0.017405790206526356,
-          "ci95_high": 0.20125012047541216
+          "estimate": 0.11169810384764826,
+          "ci95_low": 0.017786701724655088,
+          "ci95_high": 0.20560950597064143
         }
       }
     }
